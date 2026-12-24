@@ -6,9 +6,19 @@
         "eyebrow": "Zylo Kitchen",
         "heading": "Every Kitchen Deserves Better.",
         "subheading": "Durable, minimal kitchen tools and household essentials thoughtfully designed for everyday Indian cooking.",
-        "primary_label": "Shop Essentials",
-        "secondary_label": "Explore Combos"
+        "primary_label": "Explore Our Collection",
+        "secondary_label": "Shop Combos"
       }
+    },
+    "trust_strip": {
+      "type": "trust-strip",
+      "blocks": {
+        "t_1": { "type": "item", "settings": { "text": "Free shipping above ₹1,999" } },
+        "t_2": { "type": "item", "settings": { "text": "Bulk & Combo savings at checkout" } },
+        "t_3": { "type": "item", "settings": { "text": "Practical design for Indian homes" } },
+        "t_4": { "type": "item", "settings": { "text": "Dedicated support · Mon–Sat" } }
+      },
+      "block_order": ["t_1", "t_2", "t_3", "t_4"]
     },
     "categories": {
       "type": "shop-by-category",
@@ -33,13 +43,51 @@
         "alt_surface": true
       }
     },
+    "posters": {
+      "type": "poster-grid",
+      "blocks": {
+        "post_1": {
+          "type": "poster",
+          "settings": {
+            "eyebrow": "Food Prep",
+            "title": "Designed for Daily Prep",
+            "caption": "Clean stainless steel and durable kitchen staples that keep cooking calm and effortless.",
+            "cta_label": "Shop Prep Essentials"
+          }
+        },
+        "post_2": {
+          "type": "poster",
+          "settings": {
+            "eyebrow": "Kitchen Care",
+            "title": "Keep Your Space Spotless",
+            "caption": "Practical brushes and quick-dry mops for tidy counters and easy cleanup after every meal.",
+            "cta_label": "Shop Cleaning"
+          }
+        }
+      },
+      "block_order": ["post_1", "post_2"],
+      "settings": {
+        "eyebrow": "Curated Stories",
+        "heading": "Made for Everyday Rituals",
+        "alt_surface": false
+      }
+    },
     "bestsellers": {
       "type": "featured-collection",
       "settings": {
         "eyebrow": "Customer Favourites",
-        "heading": "Bestsellers & Featured",
+        "heading": "Bestsellers",
         "products_to_show": 4,
         "alt_surface": false
+      }
+    },
+    "new_arrivals": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "Just Added",
+        "heading": "New Arrivals",
+        "products_to_show": 4,
+        "alt_surface": true
       }
     },
     "combos": {
@@ -69,11 +117,13 @@
     "lifestyle": {
       "type": "lifestyle-banner",
       "settings": {
-        "image_position": "left",
-        "eyebrow": "Built for Real Cooking",
-        "heading": "Upgrade Daily Prep & Cleanup",
-        "body": "Thoughtfully designed kitchen accessories crafted to handle everyday cooking and cleanup with ease.",
-        "button_label": "Explore Collection"
+        "image_position": "right",
+        "alt_surface": false,
+        "eyebrow": "Care & Longevity",
+        "heading": "Keep your favourites in good shape.",
+        "body": "Simple, practical care tips for stainless steel prep tools, brushes, and everyday accessories so they stay reliable for years.",
+        "button_label": "Read Care Guide",
+        "button_link": "/pages/care-guide"
       }
     },
     "videos": {
@@ -119,9 +169,12 @@
   },
   "order": [
     "hero",
+    "trust_strip",
     "categories",
     "essentials",
+    "posters",
     "bestsellers",
+    "new_arrivals",
     "combos",
     "lifestyle",
     "videos",

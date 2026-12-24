@@ -10,12 +10,12 @@
       {%- endif -%}
       <div class="hero__actions">
         {%- if section.settings.primary_label != blank -%}
-          <a href="{{ section.settings.primary_link | default: routes.all_products_collection_url }}" class="btn btn--primary">
-            {{ section.settings.primary_label }}
+          <a href="{{ section.settings.primary_link | default: routes.all_products_collection_url }}" class="btn btn--accent" style="border-radius:var(--radius-pill);">
+            {{ section.settings.primary_label }} &rarr;
           </a>
         {%- endif -%}
         {%- if section.settings.secondary_label != blank -%}
-          <a href="{{ section.settings.secondary_link | default: '/collections/combos' }}" class="btn btn--secondary">
+          <a href="{{ section.settings.secondary_link | default: '/collections/combos' }}" class="btn btn--secondary" style="border-radius:var(--radius-pill);">
             {{ section.settings.secondary_label }}
           </a>
         {%- endif -%}
@@ -33,12 +33,17 @@
           {{ section.settings.image_desktop | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', alt: section.settings.image_desktop.alt | default: section.settings.heading }}
         {%- endif -%}
       {%- else -%}
-        <div class="hero__placeholder">
-          <div>
-            {{ 'lifestyle-1' | placeholder_svg_tag }}
-            <p style="font-size:0.85rem;margin-top:0.75rem;">Upload your desktop & mobile hero images in Theme Editor.</p>
-          </div>
-        </div>
+        <picture>
+          <source media="(max-width: 899px)" srcset="{{ 'zylo-hero-mobile.jpg' | asset_url }}">
+          <img
+            src="{{ 'zylo-hero-desktop.jpg' | asset_url }}"
+            alt="{{ section.settings.heading | escape }}"
+            width="1344"
+            height="756"
+            loading="eager"
+            fetchpriority="high"
+          >
+        </picture>
       {%- endif -%}
     </div>
   </div>

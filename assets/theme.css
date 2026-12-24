@@ -314,17 +314,21 @@ html.promo-expired [data-promo-compare] {
   font-size: 0.75rem;
 }
 
-/* Header */
+/* Header — Creamy Warm Sand */
 .site-header {
   position: relative;
-  background-color: var(--color-bg);
-  border-bottom: 1px solid var(--color-border);
+  background-color: #FAF1E2;
+  border-bottom: 1px solid #E5D4B8;
   z-index: 40;
+  transition: background-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .site-header--sticky {
   position: sticky;
   top: 0;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  background-color: rgba(250, 241, 226, 0.94);
 }
 
 .header__inner {
@@ -1393,11 +1397,12 @@ html.promo-expired [data-promo-compare] {
   margin-top: 0.5rem;
 }
 
-/* Footer */
+/* Footer — Creamy Biscuit Brown */
 .site-footer {
-  background: var(--color-primary);
-  color: var(--color-bg);
-  padding: 3.5rem 0 1.75rem;
+  background: linear-gradient(180deg, #EFE0C6 0%, #E7D3B3 100%);
+  color: var(--color-primary);
+  border-top: 1px solid #DCC49F;
+  padding: 3.75rem 0 1.85rem;
   margin-top: 3rem;
 }
 
@@ -1414,10 +1419,11 @@ html.promo-expired [data-promo-compare] {
 }
 
 .site-footer h3 {
-  color: var(--color-bg);
+  color: var(--color-primary);
   font-family: var(--font-body);
-  font-size: 0.82rem;
-  letter-spacing: 0.12em;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   margin-bottom: 1rem;
 }
@@ -1427,18 +1433,19 @@ html.promo-expired [data-promo-compare] {
   margin: 0;
   padding: 0;
   display: grid;
-  gap: 0.55rem;
+  gap: 0.58rem;
   font-size: 0.9rem;
-  opacity: 0.88;
+  color: #563722;
 }
 
 .footer-links a:hover {
-  opacity: 1;
+  color: var(--color-primary);
   text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 .footer__bottom {
-  border-top: 1px solid rgba(250, 246, 240, 0.16);
+  border-top: 1px solid rgba(61, 30, 15, 0.16);
   margin-top: 2.5rem;
   padding-top: 1.25rem;
   display: flex;
@@ -1446,7 +1453,7 @@ html.promo-expired [data-promo-compare] {
   justify-content: space-between;
   gap: 0.75rem 1.5rem;
   font-size: 0.8rem;
-  opacity: 0.82;
+  color: #63442F;
 }
 
 .policy-links {
@@ -1598,3 +1605,137 @@ html.promo-expired [data-promo-compare] {
 @media (max-width: 767px) {
   .hide-mobile { display: none !important; }
 }
+
+/* Marketing Poster Grid */
+.poster-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .poster-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.75rem;
+  }
+}
+
+.poster-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.28s ease, box-shadow 0.28s ease, border-color 0.28s ease;
+}
+
+.poster-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-md);
+  border-color: #CDB690;
+}
+
+.poster-card__media {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: var(--color-surface);
+}
+
+.poster-card__media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.45s ease;
+}
+
+.poster-card:hover .poster-card__media img {
+  transform: scale(1.03);
+}
+
+.poster-card__body {
+  padding: 1.45rem 1.5rem 1.65rem;
+}
+
+.poster-card__body h3 {
+  margin-bottom: 0.4rem;
+  font-size: 1.45rem;
+}
+
+.poster-card__body p {
+  color: var(--color-text-muted);
+  font-size: 0.92rem;
+  margin-bottom: 0.95rem;
+}
+
+/* Subtle polish on cards & announcement bar */
+.announcement-bar {
+  background-color: #3D1E0F;
+  color: #FCF7EE;
+}
+
+.product-card,
+.combo-card,
+.category-card__media {
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.category-card:hover .category-card__media {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+  border-color: var(--color-primary);
+}
+
+.product-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn {
+  transition: transform 0.16s ease, background-color var(--transition), color var(--transition), border-color var(--transition), opacity var(--transition);
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Trust Marquee Strip */
+.trust-strip {
+  background: #F3E6CE;
+  border-top: 1px solid #E4D3B7;
+  border-bottom: 1px solid #E4D3B7;
+  padding: 1.15rem 0;
+}
+
+.trust-strip__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.9rem 1.25rem;
+  text-align: center;
+}
+
+@media (min-width: 900px) {
+  .trust-strip__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.trust-strip__item {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-primary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+}
+
+.trust-strip__dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--color-accent);
+  flex-shrink: 0;
+}
+

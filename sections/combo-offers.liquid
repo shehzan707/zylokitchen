@@ -18,7 +18,9 @@
             {%- elsif combo != blank and combo.featured_image != blank -%}
               {{ combo.featured_image | image_url: width: 800 | image_tag: loading: 'lazy', alt: combo.title }}
             {%- else -%}
-              {{ 'product-1' | placeholder_svg_tag }}
+              {%- assign combo_img = 'zylo-poster-cleaning.jpg' -%}
+              {%- if forloop.index == 2 -%}{% assign combo_img = 'zylo-poster-prep.jpg' %}{%- endif -%}
+              <img src="{{ combo_img | asset_url }}" alt="{{ block.settings.title | default: 'Kitchen Combo' | escape }}" loading="lazy">
             {%- endif -%}
           </div>
           <div class="combo-card__body">

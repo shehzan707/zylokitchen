@@ -80,6 +80,14 @@
             <textarea name="contact[body]" rows="4" class="field-textarea" placeholder="Describe the issue briefly."></textarea>
           </div>
 
+          <div>
+            <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Supporting Photo (Optional)</label>
+            <input type="file" accept="image/*" class="field-input" style="padding:0.55rem;" disabled>
+            <p style="font-size:0.76rem;color:var(--color-text-muted);margin:0.3rem 0 0;">
+              Direct photo upload activates once a secure returns app (e.g., AfterShip Returns or ReturnGO) is connected. For now, you can reply to our confirmation email with photos.
+            </p>
+          </div>
+
           <button type="submit" class="btn btn--primary" style="justify-self:start;">Submit Request</button>
         </div>
       {% endform %}

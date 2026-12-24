@@ -24,7 +24,18 @@
             {%- elsif col != blank and col.featured_image != blank -%}
               {{ col.featured_image | image_url: width: 640 | image_tag: loading: 'lazy', alt: col.title }}
             {%- else -%}
-              {{ 'collection-1' | placeholder_svg_tag }}
+              {%- liquid
+                assign cat_img = 'zylo-poster-prep.jpg'
+                case forloop.index
+                  when 2
+                    assign cat_img = 'zylo-hero-mobile.jpg'
+                  when 3
+                    assign cat_img = 'zylo-poster-cleaning.jpg'
+                  when 4
+                    assign cat_img = 'zylo-poster-combos.jpg'
+                endcase
+              -%}
+              <img src="{{ cat_img | asset_url }}" alt="{{ block.settings.title | default: 'Category' | escape }}" loading="lazy">
             {%- endif -%}
           </div>
           <h3 class="category-card__title">{{ block.settings.title | default: col.title | default: 'Category' }}</h3>

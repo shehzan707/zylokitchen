@@ -78,12 +78,12 @@
                   required
                   placeholder="{{ 'newsletter.placeholder' | t }}"
                   aria-label="{{ 'newsletter.label' | t }}"
-                  style="flex:1;padding:0.6rem 0.8rem;border-radius:4px;border:1px solid rgba(250,246,240,0.3);background:rgba(250,246,240,0.08);color:var(--color-bg);font-size:0.85rem;"
+                  style="flex:1;padding:0.6rem 0.85rem;border-radius:4px;border:1px solid #CBB28D;background:#FCF7EE;color:#3D1E0F;font-size:0.85rem;"
                 >
                 <button type="submit" class="btn btn--accent btn--sm">Join</button>
               </div>
               {%- if form.posted_successfully? -%}
-                <p style="font-size:0.8rem;margin-top:0.5rem;color:#DCE4C8;">{{ 'newsletter.success' | t }}</p>
+                <p style="font-size:0.8rem;margin-top:0.5rem;color:var(--color-accent);font-weight:600;">{{ 'newsletter.success' | t }}</p>
               {%- endif -%}
             {% endform %}
           </div>
