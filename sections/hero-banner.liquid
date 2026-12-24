@@ -33,17 +33,15 @@
           {{ section.settings.image_desktop | image_url: width: 1600 | image_tag: loading: 'eager', fetchpriority: 'high', alt: section.settings.image_desktop.alt | default: section.settings.heading }}
         {%- endif -%}
       {%- else -%}
-        <picture>
-          <source media="(max-width: 899px)" srcset="{{ 'zylo-hero-mobile.jpg' | asset_url }}">
-          <img
-            src="{{ 'zylo-hero-desktop.jpg' | asset_url }}"
-            alt="{{ section.settings.heading | escape }}"
-            width="1344"
-            height="756"
-            loading="eager"
-            fetchpriority="high"
-          >
-        </picture>
+        <img
+          src="{{ 'zylo-home-hero.jpg' | asset_url }}"
+          alt="{{ section.settings.heading | escape }}"
+          width="736"
+          height="736"
+          loading="eager"
+          fetchpriority="high"
+          style="width:100%;height:100%;object-fit:cover;object-position:center;"
+        >
       {%- endif -%}
     </div>
   </div>
