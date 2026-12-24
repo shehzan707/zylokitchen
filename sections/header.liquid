@@ -17,10 +17,14 @@
         {%- if settings.logo != blank -%}
           {{ settings.logo | image_url: width: 520 | image_tag: class: 'header__logo-img', loading: 'eager', alt: shop.name }}
         {%- else -%}
-          <span class="header__wordmark">
-            <span class="header__wordmark-title">Zylo Kitchen</span>
-            <span class="header__wordmark-sub">Every Kitchen Deserves Better.</span>
-          </span>
+          <img
+            src="{{ 'zylo-kitchen-logo.png' | asset_url }}"
+            alt="{{ shop.name }}"
+            class="header__logo-img"
+            width="640"
+            height="427"
+            loading="eager"
+          >
         {%- endif -%}
       </a>
     </div>

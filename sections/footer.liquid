@@ -3,12 +3,19 @@
     <div class="footer__grid">
       <div>
         {%- if settings.logo != blank -%}
-          <div style="margin-bottom:0.85rem;background:var(--color-bg);display:inline-block;padding:0.4rem 0.7rem;border-radius:6px;">
+          <div style="margin-bottom:0.85rem;">
             {{ settings.logo | image_url: width: 320 | image_tag: width: 130, loading: 'lazy', alt: shop.name }}
           </div>
         {%- else -%}
-          <div style="font-family:var(--font-heading);font-size:1.65rem;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.4rem;">
-            Zylo Kitchen
+          <div style="margin-bottom:0.85rem;">
+            <img
+              src="{{ 'zylo-kitchen-logo.png' | asset_url }}"
+              alt="{{ shop.name }}"
+              width="135"
+              height="90"
+              style="height:auto;max-width:135px;"
+              loading="lazy"
+            >
           </div>
         {%- endif -%}
         <p style="font-size:0.86rem;opacity:0.85;margin-bottom:0.75rem;">

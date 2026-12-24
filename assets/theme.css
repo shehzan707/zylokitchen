@@ -349,14 +349,17 @@ html.promo-expired [data-promo-compare] {
 }
 
 .header__logo-img {
-  width: var(--logo-width-mobile, 120px);
+  width: auto;
   height: auto;
+  max-width: var(--logo-width-mobile, 120px);
+  max-height: 48px;
   object-fit: contain;
 }
 
 @media (min-width: 990px) {
   .header__logo-img {
-    width: var(--logo-width-desktop, 150px);
+    max-width: var(--logo-width-desktop, 150px);
+    max-height: 56px;
   }
 }
 
