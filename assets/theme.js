@@ -14,25 +14,34 @@
   }
   window.ZyloToast = toast;
 
-  function openDrawer(id) {
-    var drawer = document.getElementById(id);
-    var overlay = document.getElementById('DrawerOverlay');
-    if (!drawer || !overlay) return;
-    drawer.classList.add('is-open');
-    drawer.setAttribute('aria-hidden', 'false');
-    overlay.classList.add('is-open');
-    document.body.style.overflow = 'hidden';
-  }
-
   function closeOverlays() {
     document.querySelectorAll('.drawer.is-open, .search-modal.is-open, .lightbox.is-open').forEach(function (el) {
       el.classList.remove('is-open');
       el.setAttribute('aria-hidden', 'true');
     });
     var overlay = document.getElementById('DrawerOverlay');
-    if (overlay) overlay.classList.remove('is-open');
+    if (overlay) {
+      overlay.classList.remove('is-open');
+      overlay.setAttribute('aria-hidden', 'true');
+    }
     document.body.style.overflow = '';
   }
+
+  function openDrawer(id) {
+    var drawer = document.getElementById(id);
+    if (!drawer) return;
+    closeOverlays();
+    var overlay = document.getElementById('DrawerOverlay');
+    drawer.classList.add('is-open');
+    drawer.setAttribute('aria-hidden', 'false');
+    if (overlay) {
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
+    document.body.style.overflow = 'hidden';
+  }
+
+  window.ZyloOverlays = { openDrawer: openDrawer, closeAll: closeOverlays };
 
   document.addEventListener('click', function (e) {
     var openBtn = e.target.closest('[data-open-drawer]');
@@ -52,10 +61,15 @@
     if (openSearch) {
       e.preventDefault();
       var modal = document.getElementById('SearchModal');
-      var overlay = document.getElementById('DrawerOverlay');
-      if (modal && overlay) {
+      if (modal) {
+        closeOverlays();
+        var overlay = document.getElementById('DrawerOverlay');
         modal.classList.add('is-open');
-        overlay.classList.add('is-open');
+        modal.setAttribute('aria-hidden', 'false');
+        if (overlay) {
+          overlay.classList.add('is-open');
+          overlay.setAttribute('aria-hidden', 'false');
+        }
         var input = modal.querySelector('input[type="search"]');
         if (input) setTimeout(function () { input.focus(); }, 100);
       }

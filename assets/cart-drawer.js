@@ -17,12 +17,19 @@
   }
 
   function openCartDrawer() {
+    if (window.ZyloOverlays) {
+      window.ZyloOverlays.openDrawer('CartDrawer');
+      return;
+    }
     var drawer = document.getElementById('CartDrawer');
     var overlay = document.getElementById('DrawerOverlay');
-    if (!drawer || !overlay) return;
+    if (!drawer) return;
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
-    overlay.classList.add('is-open');
+    if (overlay) {
+      overlay.classList.add('is-open');
+      overlay.setAttribute('aria-hidden', 'false');
+    }
     document.body.style.overflow = 'hidden';
   }
 

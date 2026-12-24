@@ -1,10 +1,30 @@
 <section class="section-spacing">
   <div class="container">
-    <h1 style="margin-bottom:1.5rem;">My Wishlist</h1>
-    <div data-wishlist-grid style="max-width:720px;"></div>
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      <span>/</span>
+      <span>My Wishlist</span>
+    </nav>
 
-    <div style="margin-top:4rem;">
-      <h2 style="margin-bottom:1.25rem;">Recently Viewed</h2>
+    <div class="section-header section-header--row">
+      <div>
+        <p class="eyebrow">Saved Favourites</p>
+        <h1 style="margin-bottom:0;">My Wishlist</h1>
+      </div>
+      <a href="{{ routes.all_products_collection_url }}" class="text-link">Continue shopping &rarr;</a>
+    </div>
+
+    <div class="card-box" style="background:#FCF7EE;">
+      <div data-wishlist-grid></div>
+    </div>
+
+    <div style="margin-top:3.5rem;">
+      <div class="section-header section-header--row">
+        <div>
+          <p class="eyebrow">Your Browsing History</p>
+          <h2 style="margin-bottom:0;">Recently Viewed</h2>
+        </div>
+      </div>
       <div class="grid grid--4" data-recently-viewed-grid></div>
     </div>
   </div>

@@ -1,7 +1,7 @@
 <div id="SearchModal" class="search-modal" role="dialog" aria-modal="true" aria-label="{{ 'general.accessibility.search' | t }}" aria-hidden="true">
   <div class="container">
     <form action="{{ routes.search_url }}" method="get" role="search" class="search-form">
-      {% render 'icons', name: 'search' %}
+      <span class="search-form__icon" aria-hidden="true">{% render 'icons', name: 'search' %}</span>
       <input
         type="search"
         name="q"
@@ -11,7 +11,7 @@
       >
       <input type="hidden" name="type" value="product">
       <button type="submit" class="btn btn--primary btn--sm">Search</button>
-      <button type="button" class="icon-btn" data-close-drawer aria-label="{{ 'general.accessibility.close' | t }}">
+      <button type="button" class="icon-btn search-form__close" data-close-drawer aria-label="{{ 'general.accessibility.close' | t }}">
         {% render 'icons', name: 'close' %}
       </button>
     </form>

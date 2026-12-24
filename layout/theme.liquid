@@ -133,6 +133,8 @@
 
     {% section 'footer' %}
 
+    <div class="drawer-overlay" id="DrawerOverlay" aria-hidden="true"></div>
+
     {%- if settings.enable_cart_drawer and template.name != 'cart' -%}
       {% render 'cart-drawer' %}
     {%- endif -%}
