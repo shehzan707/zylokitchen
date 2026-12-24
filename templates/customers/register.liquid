@@ -1,0 +1,32 @@
+<section class="section-spacing">
+  <div class="container" style="max-width:460px;">
+    <div class="card-box">
+      <h1 style="font-size:1.9rem;text-align:center;">Create Account</h1>
+      {% form 'create_customer' %}
+        {{ form.errors | default_errors }}
+        <div style="display:grid;gap:1rem;margin-top:1.25rem;">
+          <div>
+            <label for="RegFirstName" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.3rem;">First Name</label>
+            <input id="RegFirstName" type="text" name="customer[first_name]" class="field-input" required>
+          </div>
+          <div>
+            <label for="RegLastName" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.3rem;">Last Name</label>
+            <input id="RegLastName" type="text" name="customer[last_name]" class="field-input" required>
+          </div>
+          <div>
+            <label for="RegEmail" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.3rem;">Email</label>
+            <input id="RegEmail" type="email" name="customer[email]" class="field-input" required>
+          </div>
+          <div>
+            <label for="RegPassword" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.3rem;">Password</label>
+            <input id="RegPassword" type="password" name="customer[password]" class="field-input" required>
+          </div>
+          <button type="submit" class="btn btn--primary btn--full">Create Account</button>
+          <p style="text-align:center;font-size:0.86rem;margin:0;">
+            Already have an account? <a href="{{ routes.account_login_url }}" class="text-link">Sign in</a>
+          </p>
+        </div>
+      {% endform %}
+    </div>
+  </div>
+</section>

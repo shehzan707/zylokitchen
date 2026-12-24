@@ -1,0 +1,19 @@
+<aside
+  id="WishlistDrawer"
+  class="drawer drawer--right"
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ 'general.accessibility.wishlist' | t }}"
+  aria-hidden="true"
+>
+  <div class="drawer__header">
+    <h2 class="drawer__title">Saved Wishlist</h2>
+    <button type="button" class="icon-btn" data-close-drawer aria-label="{{ 'general.accessibility.close' | t }}">
+      {% render 'icons', name: 'close' %}
+    </button>
+  </div>
+  <div class="drawer__body" id="WishlistDrawerBody"></div>
+  <div class="drawer__footer">
+    <a href="/pages/wishlist" class="btn btn--secondary btn--full btn--sm">View full wishlist</a>
+  </div>
+</aside>

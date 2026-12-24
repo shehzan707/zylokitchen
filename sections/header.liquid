@@ -1,0 +1,188 @@
+<header
+  class="site-header{% if section.settings.sticky_header %} site-header--sticky{% endif %}"
+  style="--logo-width-desktop: {{ settings.logo_width }}px; --logo-width-mobile: {{ settings.logo_width_mobile }}px;"
+>
+  <div class="container header__inner">
+    <div style="display:flex;align-items:center;gap:0.5rem;">
+      <button
+        type="button"
+        class="icon-btn mobile-menu-btn"
+        data-open-drawer="MobileNavDrawer"
+        aria-label="{{ 'general.accessibility.menu' | t }}"
+      >
+        {% render 'icons', name: 'menu' %}
+      </button>
+
+      <a href="{{ routes.root_url }}" class="header__logo" aria-label="{{ shop.name }}">
+        {%- if settings.logo != blank -%}
+          {{ settings.logo | image_url: width: 520 | image_tag: class: 'header__logo-img', loading: 'eager', alt: shop.name }}
+        {%- else -%}
+          <span class="header__wordmark">
+            <span class="header__wordmark-title">Zylo Kitchen</span>
+            <span class="header__wordmark-sub">Every Kitchen Deserves Better.</span>
+          </span>
+        {%- endif -%}
+      </a>
+    </div>
+
+    <nav class="header__nav" aria-label="Primary navigation">
+      <ul class="nav-list">
+        {%- if section.settings.menu != blank and linklists[section.settings.menu].links.size > 0 -%}
+          {%- for link in linklists[section.settings.menu].links -%}
+            <li class="nav-item">
+              <a
+                href="{{ link.url }}"
+                class="nav-link{% if link.active %} nav-link--active{% endif %}"
+              >
+                {{ link.title }}
+                {%- if link.links.size > 0 -%}
+                  {% render 'icons', name: 'chevron-down' %}
+                {%- endif -%}
+              </a>
+              {%- if link.links.size > 0 -%}
+                <ul class="nav-dropdown">
+                  {%- for child in link.links -%}
+                    <li><a href="{{ child.url }}">{{ child.title }}</a></li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        {%- else -%}
+          <li class="nav-item"><a class="nav-link" href="{{ routes.root_url }}">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ routes.all_products_collection_url }}">Shop All</a></li>
+          <li class="nav-item"><a class="nav-link" href="/collections/combos">Combos</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pages/about-us">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pages/contact">Contact</a></li>
+        {%- endif -%}
+      </ul>
+    </nav>
+
+    <div class="header__actions">
+      {%- if section.settings.show_search -%}
+        <button
+          type="button"
+          class="icon-btn"
+          data-open-search
+          aria-label="{{ 'general.accessibility.search' | t }}"
+        >
+          {% render 'icons', name: 'search' %}
+        </button>
+      {%- endif -%}
+
+      {%- if section.settings.show_wishlist -%}
+        <button
+          type="button"
+          class="icon-btn"
+          data-open-drawer="WishlistDrawer"
+          aria-label="{{ 'general.accessibility.wishlist' | t }}"
+        >
+          {% render 'icons', name: 'heart' %}
+          <span class="count-bubble" data-wishlist-count data-count="0"></span>
+        </button>
+      {%- endif -%}
+
+      {%- if section.settings.show_account -%}
+        <a
+          href="{{ routes.account_url }}"
+          class="icon-btn"
+          aria-label="{{ 'general.accessibility.account' | t }}"
+        >
+          {% render 'icons', name: 'user' %}
+        </a>
+      {%- endif -%}
+
+      <a
+        href="{{ routes.cart_url }}"
+        class="icon-btn"
+        data-open-cart
+        aria-label="{{ 'general.accessibility.cart' | t }}"
+      >
+        {% render 'icons', name: 'bag' %}
+        <span class="count-bubble" data-cart-count data-count="{{ cart.item_count }}">
+          {%- if cart.item_count > 0 -%}{{ cart.item_count }}{%- endif -%}
+        </span>
+      </a>
+    </div>
+  </div>
+</header>
+
+<aside id="MobileNavDrawer" class="drawer drawer--left" role="dialog" aria-modal="true" aria-label="Mobile menu" aria-hidden="true">
+  <div class="drawer__header">
+    <h2 class="drawer__title">Menu</h2>
+    <button type="button" class="icon-btn" data-close-drawer aria-label="{{ 'general.accessibility.close' | t }}">
+      {% render 'icons', name: 'close' %}
+    </button>
+  </div>
+  <div class="drawer__body">
+    <ul class="mobile-nav-list">
+      {%- if section.settings.menu != blank and linklists[section.settings.menu].links.size > 0 -%}
+        {%- for link in linklists[section.settings.menu].links -%}
+          <li>
+            <a href="{{ link.url }}">{{ link.title }}</a>
+            {%- if link.links.size > 0 -%}
+              <ul style="list-style:none;padding:0 0 0.75rem 1rem;margin:0;display:grid;gap:0.35rem;">
+                {%- for child in link.links -%}
+                  <li><a href="{{ child.url }}" style="padding:0.25rem 0;font-size:0.9rem;color:var(--color-text-muted);">{{ child.title }}</a></li>
+                {%- endfor -%}
+              </ul>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      {%- else -%}
+        <li><a href="{{ routes.root_url }}">Home</a></li>
+        <li><a href="{{ routes.all_products_collection_url }}">Shop All</a></li>
+        <li><a href="/collections/combos">Combos</a></li>
+        <li><a href="/pages/about-us">About Us</a></li>
+        <li><a href="/pages/care-guide">Product Care Guide</a></li>
+        <li><a href="/pages/faqs">FAQs</a></li>
+        <li><a href="/pages/order-help">Order Help</a></li>
+        <li><a href="/pages/contact">Contact</a></li>
+      {%- endif -%}
+    </ul>
+  </div>
+  <div class="drawer__footer">
+    <div style="font-size:0.85rem;color:var(--color-text-muted);">
+      <div>{{ settings.contact_email }}</div>
+      <div>{{ settings.contact_phone }}</div>
+    </div>
+  </div>
+</aside>
+
+{% schema %}
+{
+  "name": "Header",
+  "settings": [
+    {
+      "type": "link_list",
+      "id": "menu",
+      "label": "Navigation menu",
+      "default": "main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_header",
+      "label": "Sticky header on scroll",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_account",
+      "label": "Show account icon",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,78 @@
+{%- liquid
+  assign current_variant = product.selected_or_first_available_variant
+  assign compare_at = current_variant.compare_at_price
+  assign selling_price = current_variant.price
+  assign has_discount = false
+  assign discount_pct = 0
+
+  if compare_at != blank and compare_at > selling_price
+    assign has_discount = true
+    assign discount_pct = compare_at | minus: selling_price | times: 100.0 | divided_by: compare_at | round
+  endif
+-%}
+
+<article class="product-card{% unless product.available %} product-card--sold-out{% endunless %}">
+  <div class="product-card__media">
+    <div class="product-card__badges">
+      {%- unless product.available -%}
+        <span class="badge badge--sold-out">{{ 'products.product.sold_out' | t }}</span>
+      {%- elsif has_discount -%}
+        <span class="badge badge--sale" data-promo-badge>{{ discount_pct }}% {{ 'products.product.off' | t }}</span>
+      {%- endunless -%}
+    </div>
+
+    <button
+      type="button"
+      class="product-card__wishlist"
+      aria-label="{{ 'products.product.wishlist_add' | t }}"
+      aria-pressed="false"
+      data-wishlist-toggle
+      data-product-handle="{{ product.handle | escape }}"
+      data-product-title="{{ product.title | escape }}"
+      data-product-url="{{ product.url }}"
+      data-product-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 480 }}{% endif %}"
+      data-product-price="{{ selling_price }}"
+    >
+      {% render 'icons', name: 'heart' %}
+    </button>
+
+    <a href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+      {%- if product.featured_image -%}
+        {{ product.featured_image | image_url: width: 700 | image_tag: loading: 'lazy', widths: '320, 480, 700', alt: product.featured_image.alt | default: product.title }}
+      {%- else -%}
+        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);font-size:0.85rem;">
+          {{ product.title }}
+        </div>
+      {%- endif -%}
+    </a>
+  </div>
+
+  <div class="product-card__body">
+    <h3 class="product-card__title">
+      <a href="{{ product.url }}">{{ product.title }}</a>
+    </h3>
+
+    {% render 'price', product: product, show_savings: false, large: false %}
+
+    <div class="product-card__actions">
+      {%- if product.available -%}
+        {%- if product.has_only_default_variant -%}
+          <button
+            type="button"
+            class="btn btn--primary btn--sm btn--full"
+            data-quick-add
+            data-variant-id="{{ current_variant.id }}"
+          >
+            {{ 'products.product.quick_add' | t }}
+          </button>
+        {%- else -%}
+          <a href="{{ product.url }}" class="btn btn--secondary btn--sm btn--full">View options</a>
+        {%- endif -%}
+      {%- else -%}
+        <button type="button" class="btn btn--subtle btn--sm btn--full" disabled>
+          {{ 'products.product.sold_out' | t }}
+        </button>
+      {%- endif -%}
+    </div>
+  </div>
+</article>

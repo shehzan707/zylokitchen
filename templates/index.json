@@ -1,0 +1,132 @@
+{
+  "sections": {
+    "hero": {
+      "type": "hero-banner",
+      "settings": {
+        "eyebrow": "Zylo Kitchen",
+        "heading": "Every Kitchen Deserves Better.",
+        "subheading": "Durable, minimal kitchen tools and household essentials thoughtfully designed for everyday Indian cooking.",
+        "primary_label": "Shop Essentials",
+        "secondary_label": "Explore Combos"
+      }
+    },
+    "categories": {
+      "type": "shop-by-category",
+      "blocks": {
+        "cat_1": { "type": "category", "settings": { "title": "Food Prep" } },
+        "cat_2": { "type": "category", "settings": { "title": "Kitchen Appliances" } },
+        "cat_3": { "type": "category", "settings": { "title": "Cleaning Essentials" } },
+        "cat_4": { "type": "category", "settings": { "title": "Value Combos" } }
+      },
+      "block_order": ["cat_1", "cat_2", "cat_3", "cat_4"],
+      "settings": {
+        "eyebrow": "Curated For You",
+        "heading": "Shop by Category"
+      }
+    },
+    "essentials": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "Daily Use",
+        "heading": "Everyday Essentials",
+        "products_to_show": 4,
+        "alt_surface": true
+      }
+    },
+    "bestsellers": {
+      "type": "featured-collection",
+      "settings": {
+        "eyebrow": "Customer Favourites",
+        "heading": "Bestsellers & Featured",
+        "products_to_show": 4,
+        "alt_surface": false
+      }
+    },
+    "combos": {
+      "type": "combo-offers",
+      "blocks": {
+        "combo_1": {
+          "type": "combo",
+          "settings": {
+            "title": "Cleaning Kit",
+            "contents": "1 Dish Brush + 2 Table Mops"
+          }
+        },
+        "combo_2": {
+          "type": "combo",
+          "settings": {
+            "title": "Kitchen Prep Combo",
+            "contents": "1 Stainless Steel Chopping Board + 1 Flour Sifter"
+          }
+        }
+      },
+      "block_order": ["combo_1", "combo_2"],
+      "settings": {
+        "eyebrow": "Curated Bundles",
+        "heading": "Combo Offers"
+      }
+    },
+    "lifestyle": {
+      "type": "lifestyle-banner",
+      "settings": {
+        "image_position": "left",
+        "eyebrow": "Built for Real Cooking",
+        "heading": "Upgrade Daily Prep & Cleanup",
+        "body": "Thoughtfully designed kitchen accessories crafted to handle everyday cooking and cleanup with ease.",
+        "button_label": "Explore Collection"
+      }
+    },
+    "videos": {
+      "type": "product-videos",
+      "blocks": {
+        "vid_1": { "type": "video_item", "settings": { "title": "Stainless Steel Chopping Board" } },
+        "vid_2": { "type": "video_item", "settings": { "title": "Portable Blender" } },
+        "vid_3": { "type": "video_item", "settings": { "title": "Table Mop & Dish Brush" } }
+      },
+      "block_order": ["vid_1", "vid_2", "vid_3"],
+      "settings": {
+        "eyebrow": "See It In Action",
+        "heading": "Product Demonstrations"
+      }
+    },
+    "brand_intro": {
+      "type": "brand-intro",
+      "blocks": {
+        "p_1": { "type": "pillar", "settings": { "title": "Practical Design", "text": "No clutter—every tool solves a real daily kitchen need." } },
+        "p_2": { "type": "pillar", "settings": { "title": "Honest Pricing", "text": "Transparent INR pricing with value bundles and quantity savings." } },
+        "p_3": { "type": "pillar", "settings": { "title": "Reliable Support", "text": "Direct support from our team at zylokitchen31@gmail.com." } }
+      },
+      "block_order": ["p_1", "p_2", "p_3"],
+      "settings": {
+        "eyebrow": "Our Philosophy",
+        "heading": "Every Kitchen Deserves Better."
+      }
+    },
+    "reviews": {
+      "type": "customer-reviews",
+      "settings": {
+        "eyebrow": "Verified Feedback",
+        "heading": "Customer Reviews"
+      }
+    },
+    "newsletter": {
+      "type": "newsletter",
+      "settings": {
+        "eyebrow": "Stay Updated",
+        "heading": "Join the Zylo Kitchen List"
+      }
+    }
+  },
+  "order": [
+    "hero",
+    "categories",
+    "essentials",
+    "bestsellers",
+    "combos",
+    "lifestyle",
+    "videos",
+    "brand_intro",
+    "reviews",
+    "newsletter"
+  ]
+}

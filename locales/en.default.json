@@ -1,0 +1,107 @@
+{
+  "general": {
+    "meta": {
+      "tags": "Tagged \"{{ tags }}\"",
+      "page": "Page {{ page }}"
+    },
+    "accessibility": {
+      "skip_to_text": "Skip to content",
+      "close": "Close",
+      "menu": "Menu",
+      "search": "Search",
+      "cart": "Cart",
+      "wishlist": "Wishlist",
+      "account": "Account"
+    },
+    "search": {
+      "placeholder": "Search chopping boards, blenders, brushes...",
+      "no_results": "No products found for \"{{ terms }}\".",
+      "results_count": {
+        "one": "{{ count }} result",
+        "other": "{{ count }} results"
+      }
+    },
+    "404": {
+      "title": "Page not found",
+      "subtext": "The page you are looking for might have been moved or no longer exists.",
+      "link": "Continue shopping"
+    }
+  },
+  "products": {
+    "product": {
+      "add_to_cart": "Add to cart",
+      "quick_add": "Quick add",
+      "buy_now": "Buy now",
+      "sold_out": "Out of stock",
+      "unavailable": "Unavailable",
+      "quantity": "Quantity",
+      "mrp": "MRP",
+      "save": "Save",
+      "off": "OFF",
+      "tax_inclusive": "Inclusive of all taxes. Shipping calculated at checkout.",
+      "wishlist_add": "Save to wishlist",
+      "wishlist_remove": "Saved in wishlist",
+      "pincode_label": "Check delivery availability",
+      "pincode_placeholder": "Enter 6-digit PIN code",
+      "pincode_check": "Check",
+      "pincode_invalid": "Please enter a valid 6-digit Indian PIN code.",
+      "pincode_pending": "Live PIN-code serviceability will be available once our shipping partner (iPShipment) is connected. Final eligibility is verified at checkout.",
+      "bulk_offers": "Buy more, save more",
+      "frequently_bought": "Frequently bought together",
+      "related_products": "You may also like"
+    }
+  },
+  "collections": {
+    "general": {
+      "no_matches": "No products match the selected filters.",
+      "clear_filters": "Clear all filters",
+      "filter_and_sort": "Filter & Sort",
+      "sort_by": "Sort by",
+      "items_count": {
+        "one": "{{ count }} product",
+        "other": "{{ count }} products"
+      }
+    }
+  },
+  "cart": {
+    "general": {
+      "title": "Your Cart",
+      "empty": "Your cart is currently empty.",
+      "continue_shopping": "Continue shopping",
+      "subtotal": "Subtotal",
+      "savings": "Total savings",
+      "shipping_note": "Shipping is calculated separately at checkout.",
+      "free_shipping_progress": "Add {{ amount }} more to unlock free shipping.",
+      "free_shipping_unlocked": "You have unlocked free shipping!",
+      "checkout": "Proceed to checkout",
+      "view_cart": "View cart",
+      "remove": "Remove",
+      "recommended": "Complete your kitchen"
+    }
+  },
+  "customer": {
+    "account": {
+      "title": "My Account",
+      "orders": "My Orders",
+      "addresses": "Saved Addresses",
+      "wishlist": "Wishlist",
+      "recently_viewed": "Recently Viewed",
+      "requests": "My Requests & Returns",
+      "sign_out": "Sign out"
+    },
+    "orders": {
+      "none": "You haven't placed any orders yet.",
+      "order_number": "Order",
+      "date": "Date",
+      "payment_status": "Payment status",
+      "fulfillment_status": "Status",
+      "total": "Total"
+    }
+  },
+  "newsletter": {
+    "label": "Email address",
+    "placeholder": "Enter your email address",
+    "button": "Subscribe",
+    "success": "Thank you for subscribing to Zylo Kitchen."
+  }
+}

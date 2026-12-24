@@ -1,0 +1,136 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer__grid">
+      <div>
+        {%- if settings.logo != blank -%}
+          <div style="margin-bottom:0.85rem;background:var(--color-bg);display:inline-block;padding:0.4rem 0.7rem;border-radius:6px;">
+            {{ settings.logo | image_url: width: 320 | image_tag: width: 130, loading: 'lazy', alt: shop.name }}
+          </div>
+        {%- else -%}
+          <div style="font-family:var(--font-heading);font-size:1.65rem;letter-spacing:0.06em;text-transform:uppercase;margin-bottom:0.4rem;">
+            Zylo Kitchen
+          </div>
+        {%- endif -%}
+        <p style="font-size:0.86rem;opacity:0.85;margin-bottom:0.75rem;">
+          {{ settings.brand_tagline }}
+        </p>
+        <p style="font-size:0.88rem;opacity:0.8;max-width:300px;">
+          {{ section.settings.brand_blurb }}
+        </p>
+      </div>
+
+      <div>
+        <h3>Shop</h3>
+        <ul class="footer-links">
+          {%- if section.settings.menu_shop != blank and linklists[section.settings.menu_shop].links.size > 0 -%}
+            {%- for link in linklists[section.settings.menu_shop].links -%}
+              <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+            {%- endfor -%}
+          {%- else -%}
+            <li><a href="{{ routes.all_products_collection_url }}">All Products</a></li>
+            <li><a href="/collections/bestsellers">Bestsellers</a></li>
+            <li><a href="/collections/combos">Combo Offers</a></li>
+            <li><a href="/pages/wishlist">Wishlist</a></li>
+          {%- endif -%}
+        </ul>
+      </div>
+
+      <div>
+        <h3>Support</h3>
+        <ul class="footer-links">
+          {%- if section.settings.menu_support != blank and linklists[section.settings.menu_support].links.size > 0 -%}
+            {%- for link in linklists[section.settings.menu_support].links -%}
+              <li><a href="{{ link.url }}">{{ link.title }}</a></li>
+            {%- endfor -%}
+          {%- else -%}
+            <li><a href="/pages/about-us">About Us</a></li>
+            <li><a href="/pages/contact">Contact Us</a></li>
+            <li><a href="/pages/care-guide">Product Care Guide</a></li>
+            <li><a href="/pages/faqs">FAQs</a></li>
+            <li><a href="/pages/order-help">Order Help & Returns</a></li>
+          {%- endif -%}
+        </ul>
+      </div>
+
+      <div>
+        <h3>Contact</h3>
+        <ul class="footer-links">
+          <li><a href="mailto:{{ settings.contact_email }}">{{ settings.contact_email }}</a></li>
+          <li><a href="tel:{{ settings.contact_phone | remove: ' ' }}">{{ settings.contact_phone }}</a></li>
+          <li style="opacity:0.75;">{{ settings.contact_hours }}</li>
+        </ul>
+
+        {%- if section.settings.show_newsletter -%}
+          <div style="margin-top:1.25rem;">
+            {% form 'customer', id: 'FooterNewsletterForm' %}
+              <input type="hidden" name="contact[tags]" value="newsletter">
+              <div style="display:flex;gap:0.45rem;">
+                <input
+                  type="email"
+                  name="contact[email]"
+                  required
+                  placeholder="{{ 'newsletter.placeholder' | t }}"
+                  aria-label="{{ 'newsletter.label' | t }}"
+                  style="flex:1;padding:0.6rem 0.8rem;border-radius:4px;border:1px solid rgba(250,246,240,0.3);background:rgba(250,246,240,0.08);color:var(--color-bg);font-size:0.85rem;"
+                >
+                <button type="submit" class="btn btn--accent btn--sm">Join</button>
+              </div>
+              {%- if form.posted_successfully? -%}
+                <p style="font-size:0.8rem;margin-top:0.5rem;color:#DCE4C8;">{{ 'newsletter.success' | t }}</p>
+              {%- endif -%}
+            {% endform %}
+          </div>
+        {%- endif -%}
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <div>&copy; {{ 'now' | date: '%Y' }} {{ shop.name }}. All rights reserved.</div>
+      {%- if section.settings.show_policies -%}
+        <div class="policy-links">
+          {%- for policy in shop.policies -%}
+            {%- if policy != blank -%}
+              <a href="{{ policy.url }}">{{ policy.title }}</a>
+            {%- endif -%}
+          {%- endfor -%}
+        </div>
+      {%- endif -%}
+    </div>
+  </div>
+</footer>
+
+{% schema %}
+{
+  "name": "Footer",
+  "settings": [
+    {
+      "type": "textarea",
+      "id": "brand_blurb",
+      "label": "Brand description",
+      "default": "Thoughtfully designed kitchen accessories and household essentials crafted for modern Indian homes."
+    },
+    {
+      "type": "link_list",
+      "id": "menu_shop",
+      "label": "Shop menu"
+    },
+    {
+      "type": "link_list",
+      "id": "menu_support",
+      "label": "Support menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_newsletter",
+      "label": "Show newsletter signup",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_policies",
+      "label": "Show Shopify-native policy links",
+      "default": true
+    }
+  ]
+}
+{% endschema %}

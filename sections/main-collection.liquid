@@ -1,0 +1,162 @@
+<section class="section-spacing" style="padding-top:1.5rem;">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      <span>/</span>
+      <span>{{ collection.title }}</span>
+    </nav>
+
+    <div class="collection-header">
+      <h1>{{ collection.title }}</h1>
+      {%- if collection.description != blank -%}
+        <div class="rte" style="max-width:720px;color:var(--color-text-muted);">{{ collection.description }}</div>
+      {%- endif -%}
+    </div>
+
+    {% paginate collection.products by section.settings.products_per_page %}
+      <div class="collection-layout">
+        <aside aria-label="Product filters">
+          <form id="CollectionFiltersForm" method="get">
+            {%- if collection.sort_by != blank -%}
+              <input type="hidden" name="sort_by" value="{{ collection.sort_by }}">
+            {%- endif -%}
+
+            {%- for filter in collection.filters -%}
+              <div class="filter-group">
+                <div class="filter-group__title">
+                  <span>{{ filter.label }}</span>
+                </div>
+                {%- case filter.type -%}
+                  {%- when 'boolean', 'list' -%}
+                    <ul class="filter-list">
+                      {%- for value in filter.values -%}
+                        <li>
+                          <label class="filter-check">
+                            <input
+                              type="checkbox"
+                              name="{{ value.param_name }}"
+                              value="{{ value.value }}"
+                              {% if value.active %}checked{% endif %}
+                              {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                              onchange="this.form.submit()"
+                            >
+                            <span>{{ value.label }}</span>
+                          </label>
+                        </li>
+                      {%- endfor -%}
+                    </ul>
+                  {%- when 'price_range' -%}
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+                      <input
+                        class="field-input"
+                        name="{{ filter.min_value.param_name }}"
+                        type="number"
+                        min="0"
+                        placeholder="Min ₹"
+                        value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
+                      >
+                      <input
+                        class="field-input"
+                        name="{{ filter.max_value.param_name }}"
+                        type="number"
+                        min="0"
+                        placeholder="Max ₹"
+                        value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
+                      >
+                    </div>
+                    <button type="submit" class="btn btn--secondary btn--sm btn--full" style="margin-top:0.6rem;">Apply price</button>
+                {%- endcase -%}
+              </div>
+            {%- endfor -%}
+
+            {%- if collection.filters.size > 0 -%}
+              <div style="margin-top:1rem;">
+                <a href="{{ collection.url }}" class="text-link" style="font-size:0.82rem;">{{ 'collections.general.clear_filters' | t }}</a>
+              </div>
+            {%- endif -%}
+          </form>
+        </aside>
+
+        <div>
+          <div class="collection-toolbar">
+            <div style="font-size:0.88rem;color:var(--color-text-muted);">
+              {{ 'collections.general.items_count' | t: count: collection.products_count }}
+            </div>
+
+            <div style="display:flex;align-items:center;gap:0.5rem;">
+              <label for="SortBy" style="font-size:0.85rem;color:var(--color-text-muted);">{{ 'collections.general.sort_by' | t }}</label>
+              <select
+                id="SortBy"
+                class="field-select"
+                style="width:auto;padding:0.45rem 0.75rem;font-size:0.86rem;"
+                onchange="window.location.search = updateQueryParam('sort_by', this.value)"
+              >
+                {%- for option in collection.sort_options -%}
+                  <option value="{{ option.value }}" {% if option.value == collection.sort_by %}selected{% endif %}>
+                    {{ option.name }}
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          </div>
+
+          {%- if collection.products.size > 0 -%}
+            <div class="grid grid--3">
+              {%- for product in collection.products -%}
+                {% render 'product-card', product: product %}
+              {%- endfor -%}
+            </div>
+
+            {%- if paginate.pages > 1 -%}
+              <nav aria-label="Pagination" style="display:flex;justify-content:center;gap:0.5rem;margin-top:2.5rem;flex-wrap:wrap;">
+                {%- if paginate.previous -%}
+                  <a href="{{ paginate.previous.url }}" class="btn btn--secondary btn--sm">&larr; Previous</a>
+                {%- endif -%}
+                {%- for part in paginate.parts -%}
+                  {%- if part.is_link -%}
+                    <a href="{{ part.url }}" class="btn btn--subtle btn--sm">{{ part.title }}</a>
+                  {%- else -%}
+                    <span class="btn btn--primary btn--sm">{{ part.title }}</span>
+                  {%- endif -%}
+                {%- endfor -%}
+                {%- if paginate.next -%}
+                  <a href="{{ paginate.next.url }}" class="btn btn--secondary btn--sm">Next &rarr;</a>
+                {%- endif -%}
+              </nav>
+            {%- endif -%}
+          {%- else -%}
+            <div class="card-box" style="text-align:center;">
+              <p>{{ 'collections.general.no_matches' | t }}</p>
+              <a href="{{ collection.url }}" class="btn btn--primary btn--sm">{{ 'collections.general.clear_filters' | t }}</a>
+            </div>
+          {%- endif -%}
+        </div>
+      </div>
+    {% endpaginate %}
+  </div>
+</section>
+
+<script>
+  function updateQueryParam(key, value) {
+    var params = new URLSearchParams(window.location.search);
+    params.set(key, value);
+    return '?' + params.toString();
+  }
+</script>
+
+{% schema %}
+{
+  "name": "Collection Grid",
+  "settings": [
+    {
+      "type": "range",
+      "id": "products_per_page",
+      "min": 8,
+      "max": 32,
+      "step": 4,
+      "label": "Products per page",
+      "default": 12
+    }
+  ]
+}
+{% endschema %}

@@ -1,0 +1,291 @@
+[
+  {
+    "name": "theme_info",
+    "theme_name": "Zylo Kitchen",
+    "theme_version": "1.0.0",
+    "theme_author": "Zylo Kitchen",
+    "theme_documentation_url": "https://zylokitchen.com",
+    "theme_support_url": "mailto:zylokitchen31@gmail.com"
+  },
+  {
+    "name": "Brand & Logo",
+    "settings": [
+      {
+        "type": "image_picker",
+        "id": "logo",
+        "label": "Logo image (transparent PNG or SVG recommended)"
+      },
+      {
+        "type": "range",
+        "id": "logo_width",
+        "min": 80,
+        "max": 260,
+        "step": 10,
+        "unit": "px",
+        "label": "Desktop logo width",
+        "default": 150
+      },
+      {
+        "type": "range",
+        "id": "logo_width_mobile",
+        "min": 70,
+        "max": 180,
+        "step": 10,
+        "unit": "px",
+        "label": "Mobile logo width",
+        "default": 120
+      },
+      {
+        "type": "image_picker",
+        "id": "favicon",
+        "label": "Favicon image",
+        "info": "Will be scaled down to 32 x 32px"
+      },
+      {
+        "type": "text",
+        "id": "brand_tagline",
+        "label": "Brand tagline",
+        "default": "Every Kitchen Deserves Better."
+      }
+    ]
+  },
+  {
+    "name": "Colors",
+    "settings": [
+      {
+        "type": "color",
+        "id": "color_background",
+        "label": "Background (Warm Cream)",
+        "default": "#FAF6F0"
+      },
+      {
+        "type": "color",
+        "id": "color_surface",
+        "label": "Surface (Soft Beige)",
+        "default": "#F1E9DD"
+      },
+      {
+        "type": "color",
+        "id": "color_border",
+        "label": "Border",
+        "default": "#E2D6C5"
+      },
+      {
+        "type": "color",
+        "id": "color_primary",
+        "label": "Primary (Dark Walnut Brown)",
+        "default": "#3E2723"
+      },
+      {
+        "type": "color",
+        "id": "color_primary_hover",
+        "label": "Primary Hover (Deep Espresso)",
+        "default": "#2B1B18"
+      },
+      {
+        "type": "color",
+        "id": "color_accent",
+        "label": "Accent (Olive Green)",
+        "default": "#5E6B47"
+      },
+      {
+        "type": "color",
+        "id": "color_text",
+        "label": "Body text",
+        "default": "#2A1A17"
+      },
+      {
+        "type": "color",
+        "id": "color_text_muted",
+        "label": "Muted text",
+        "default": "#6E5C52"
+      },
+      {
+        "type": "color",
+        "id": "color_badge_sale_bg",
+        "label": "Sale badge background",
+        "default": "#5E6B47"
+      },
+      {
+        "type": "color",
+        "id": "color_badge_sale_text",
+        "label": "Sale badge text",
+        "default": "#FAF6F0"
+      }
+    ]
+  },
+  {
+    "name": "Typography",
+    "settings": [
+      {
+        "type": "font_picker",
+        "id": "type_header_font",
+        "default": "cormorant_garamond_n5",
+        "label": "Heading font"
+      },
+      {
+        "type": "font_picker",
+        "id": "type_body_font",
+        "default": "plus_jakarta_sans_n4",
+        "label": "Body font"
+      },
+      {
+        "type": "range",
+        "id": "body_size",
+        "min": 14,
+        "max": 18,
+        "step": 1,
+        "unit": "px",
+        "label": "Base body font size",
+        "default": 15
+      }
+    ]
+  },
+  {
+    "name": "Promotional Campaign",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Controls the seasonal sale presentation across the store. Discount percentages are always calculated dynamically from Shopify selling price and compare-at price. When the campaign expires, banners, countdown timer, sale badges, and strikethrough MRPs are hidden automatically."
+      },
+      {
+        "type": "checkbox",
+        "id": "promo_enabled",
+        "label": "Enable promotional campaign",
+        "default": true
+      },
+      {
+        "type": "text",
+        "id": "promo_name",
+        "label": "Campaign name",
+        "default": "New Year Kitchen Upgrade Sale"
+      },
+      {
+        "type": "text",
+        "id": "promo_banner_text",
+        "label": "Campaign banner text",
+        "default": "New Year Sale is Live — Thoughtfully priced kitchen essentials. Free shipping above ₹1,999."
+      },
+      {
+        "type": "text",
+        "id": "promo_start_date",
+        "label": "Start date (ISO 8601 with IST offset)",
+        "info": "Example: 2026-12-01T00:00:00+05:30",
+        "default": "2026-12-01T00:00:00+05:30"
+      },
+      {
+        "type": "text",
+        "id": "promo_end_date",
+        "label": "End date (ISO 8601 with IST offset)",
+        "info": "Fixed timestamp so countdown never resets on refresh. Default: 31 Dec 2026 23:59:59 IST.",
+        "default": "2026-12-31T23:59:59+05:30"
+      },
+      {
+        "type": "checkbox",
+        "id": "promo_show_countdown",
+        "label": "Show countdown timer",
+        "default": true
+      },
+      {
+        "type": "checkbox",
+        "id": "promo_hide_sale_on_expire",
+        "label": "Hide sale badges & strikethrough MRP after campaign ends",
+        "default": true
+      }
+    ]
+  },
+  {
+    "name": "Cart & Shipping",
+    "settings": [
+      {
+        "type": "checkbox",
+        "id": "enable_cart_drawer",
+        "label": "Enable slide-over cart drawer",
+        "default": true
+      },
+      {
+        "type": "number",
+        "id": "free_shipping_threshold",
+        "label": "Free shipping threshold (₹ INR)",
+        "default": 1999,
+        "info": "Orders above this subtotal qualify for free shipping. Shipping rate is configured in Shopify Admin."
+      },
+      {
+        "type": "collection",
+        "id": "cart_upsell_collection",
+        "label": "Recommended add-ons collection"
+      },
+      {
+        "type": "product",
+        "id": "addon_coconut_opener",
+        "label": "Optional add-on product (e.g. Coconut Opener)",
+        "info": "Shown as a suggested add-on in the cart drawer when another eligible product is in the cart. Configure the ₹75 price via a Shopify automatic discount so checkout applies the real offer."
+      },
+      {
+        "type": "text",
+        "id": "addon_coconut_opener_note",
+        "label": "Add-on label / note",
+        "default": "Eligible add-on offer applies automatically at checkout when configured in Shopify Discounts."
+      }
+    ]
+  },
+  {
+    "name": "Shipping Provider (iPShipment)",
+    "settings": [
+      {
+        "type": "paragraph",
+        "content": "Connect your verified iPShipment PIN-code serviceability endpoint or app block. Leave blank to keep the checker in honest pre-integration mode without fake delivery estimates."
+      },
+      {
+        "type": "url",
+        "id": "ipshipment_api_endpoint",
+        "label": "PIN-code serviceability API endpoint (optional)",
+        "info": "Must be a public proxy endpoint (e.g. Shopify App Proxy) that never exposes private API keys."
+      },
+      {
+        "type": "text",
+        "id": "shipping_disclaimer",
+        "label": "Shipping note",
+        "default": "Live delivery estimates and tracking are powered by our shipping partner once confirmed at checkout."
+      }
+    ]
+  },
+  {
+    "name": "Contact & Social",
+    "settings": [
+      {
+        "type": "text",
+        "id": "contact_email",
+        "label": "Official email",
+        "default": "zylokitchen31@gmail.com"
+      },
+      {
+        "type": "text",
+        "id": "contact_phone",
+        "label": "Official phone",
+        "default": "+91 7383458347"
+      },
+      {
+        "type": "text",
+        "id": "contact_hours",
+        "label": "Support hours",
+        "default": "Mon–Sat, 10:00 AM – 6:30 PM IST"
+      },
+      {
+        "type": "url",
+        "id": "social_instagram_link",
+        "label": "Instagram URL"
+      },
+      {
+        "type": "url",
+        "id": "social_facebook_link",
+        "label": "Facebook URL"
+      },
+      {
+        "type": "url",
+        "id": "social_youtube_link",
+        "label": "YouTube URL"
+      }
+    ]
+  }
+]

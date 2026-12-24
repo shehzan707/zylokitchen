@@ -1,0 +1,55 @@
+{%- if section.settings.enabled -%}
+  <div class="announcement-bar" role="region" aria-label="Store announcements">
+    <div class="container announcement-bar__inner">
+      {%- if settings.promo_enabled -%}
+        <span class="promo-only">
+          {{ settings.promo_banner_text }}
+          {%- if section.settings.link_url != blank and section.settings.link_label != blank -%}
+            <a class="announcement-bar__link" href="{{ section.settings.link_url }}">{{ section.settings.link_label }}</a>
+          {%- endif -%}
+        </span>
+        {%- if settings.promo_show_countdown -%}
+          <span class="countdown promo-only" data-promo-countdown aria-live="polite">
+            <span class="countdown__unit" data-cd-days>00d</span>
+            <span class="countdown__unit" data-cd-hours>00h</span>
+            <span class="countdown__unit" data-cd-mins>00m</span>
+            <span class="countdown__unit" data-cd-secs>00s</span>
+          </span>
+        {%- endif -%}
+      {%- else -%}
+        <span>{{ section.settings.fallback_text }}</span>
+      {%- endif -%}
+    </div>
+  </div>
+{%- endif -%}
+
+{% schema %}
+{
+  "name": "Announcement Bar",
+  "settings": [
+    {
+      "type": "checkbox",
+      "id": "enabled",
+      "label": "Show announcement bar",
+      "default": true
+    },
+    {
+      "type": "text",
+      "id": "fallback_text",
+      "label": "Standard announcement (when no promo is active)",
+      "default": "Free shipping on orders above ₹1,999 · Thoughtfully made kitchen essentials"
+    },
+    {
+      "type": "text",
+      "id": "link_label",
+      "label": "Promo link label",
+      "default": "Shop now"
+    },
+    {
+      "type": "url",
+      "id": "link_url",
+      "label": "Promo link URL"
+    }
+  ]
+}
+{% endschema %}

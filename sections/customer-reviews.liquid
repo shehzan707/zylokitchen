@@ -1,0 +1,87 @@
+<section class="section-spacing surface-alt">
+  <div class="container">
+    <div class="section-header section-header--center">
+      <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+      <h2>{{ section.settings.heading }}</h2>
+      {%- if section.settings.subheading != blank -%}
+        <p class="section-subtitle">{{ section.settings.subheading }}</p>
+      {%- endif -%}
+    </div>
+
+    {%- assign app_blocks = section.blocks | where: 'type', '@app' -%}
+    {%- assign review_blocks = section.blocks | where: 'type', 'review' -%}
+
+    {%- for block in app_blocks -%}
+      {% render block %}
+    {%- endfor -%}
+
+    {%- if review_blocks.size > 0 -%}
+      <div class="grid grid--3">
+        {%- for block in review_blocks -%}
+          <article class="review-card" {{ block.shopify_attributes }}>
+            <div class="review-stars" aria-label="{{ block.settings.rating }} out of 5 stars">
+              {%- for i in (1..block.settings.rating) -%}&#9733;{%- endfor -%}
+            </div>
+            <p style="font-size:0.93rem;margin-bottom:0.85rem;">"{{ block.settings.quote }}"</p>
+            <div style="font-weight:600;font-size:0.86rem;color:var(--color-primary);">{{ block.settings.author }}</div>
+            {%- if block.settings.city != blank -%}
+              <div style="font-size:0.78rem;color:var(--color-text-muted);">{{ block.settings.city }}</div>
+            {%- endif -%}
+          </article>
+        {%- endfor -%}
+      </div>
+    {%- elsif app_blocks.size == 0 -%}
+      <div class="card-box" style="max-width:600px;margin:0 auto;text-align:center;background:var(--color-bg);">
+        <p style="color:var(--color-text-muted);margin:0;">
+          Verified customer reviews will appear here as soon as your reviews app (such as Judge.me or Loox) is connected or verified reviews are added in Theme Editor.
+        </p>
+      </div>
+    {%- endif -%}
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Customer Reviews",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "Verified Feedback"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "What Home Cooks Say"
+    },
+    {
+      "type": "text",
+      "id": "subheading",
+      "label": "Subheading",
+      "default": "Authentic reviews from real Zylo Kitchen customers."
+    }
+  ],
+  "blocks": [
+    {
+      "type": "@app"
+    },
+    {
+      "type": "review",
+      "name": "Verified review",
+      "settings": [
+        { "type": "range", "id": "rating", "min": 1, "max": 5, "step": 1, "label": "Rating", "default": 5 },
+        { "type": "textarea", "id": "quote", "label": "Review text" },
+        { "type": "text", "id": "author", "label": "Customer name" },
+        { "type": "text", "id": "city", "label": "City (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Customer Reviews"
+    }
+  ]
+}
+{% endschema %}

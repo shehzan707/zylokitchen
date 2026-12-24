@@ -1,0 +1,48 @@
+<div class="drawer-overlay" id="DrawerOverlay"></div>
+
+<aside
+  id="CartDrawer"
+  class="drawer drawer--right"
+  role="dialog"
+  aria-modal="true"
+  aria-label="{{ 'cart.general.title' | t }}"
+  aria-hidden="true"
+>
+  <div class="drawer__header">
+    <h2 class="drawer__title">{{ 'cart.general.title' | t }}</h2>
+    <button type="button" class="icon-btn" data-close-drawer aria-label="{{ 'general.accessibility.close' | t }}">
+      {% render 'icons', name: 'close' %}
+    </button>
+  </div>
+
+  <div class="drawer__body" id="CartDrawerBody">
+    <p style="color:var(--color-text-muted);text-align:center;padding:2rem 0;">Loading your cart...</p>
+  </div>
+
+  {%- if settings.addon_coconut_opener != blank -%}
+    {%- assign addon_product = settings.addon_coconut_opener -%}
+    {%- if addon_product.available -%}
+      <div style="padding:0.85rem 1.25rem;border-top:1px solid var(--color-border);background:var(--color-bg);">
+        <div style="display:flex;align-items:center;gap:0.75rem;">
+          {%- if addon_product.featured_image -%}
+            <img src="{{ addon_product.featured_image | image_url: width: 120 }}" alt="{{ addon_product.title | escape }}" width="52" height="52" style="border-radius:4px;object-fit:cover;" loading="lazy">
+          {%- endif -%}
+          <div style="flex:1;min-width:0;">
+            <div style="font-size:0.84rem;font-weight:600;color:var(--color-primary);">Add {{ addon_product.title }}</div>
+            <div style="font-size:0.75rem;color:var(--color-text-muted);">{{ settings.addon_coconut_opener_note }}</div>
+          </div>
+          <button
+            type="button"
+            class="btn btn--secondary btn--sm"
+            data-quick-add
+            data-variant-id="{{ addon_product.selected_or_first_available_variant.id }}"
+          >
+            Add
+          </button>
+        </div>
+      </div>
+    {%- endif -%}
+  {%- endif -%}
+
+  <div class="drawer__footer" id="CartDrawerFooter" style="display:none;"></div>
+</aside>

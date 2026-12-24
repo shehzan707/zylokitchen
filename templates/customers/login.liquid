@@ -1,0 +1,27 @@
+<section class="section-spacing">
+  <div class="container" style="max-width:460px;">
+    <div class="card-box">
+      <h1 style="font-size:1.9rem;text-align:center;">Sign In</h1>
+      <p style="text-align:center;color:var(--color-text-muted);font-size:0.9rem;margin-bottom:1.5rem;">
+        Access your orders, saved addresses, and wishlist.
+      </p>
+      {% form 'customer_login' %}
+        {{ form.errors | default_errors }}
+        <div style="display:grid;gap:1rem;">
+          <div>
+            <label for="CustomerEmail" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.3rem;">Email</label>
+            <input id="CustomerEmail" type="email" name="customer[email]" class="field-input" autocomplete="email" required>
+          </div>
+          <div>
+            <label for="CustomerPassword" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.3rem;">Password</label>
+            <input id="CustomerPassword" type="password" name="customer[password]" class="field-input" autocomplete="current-password" required>
+          </div>
+          <button type="submit" class="btn btn--primary btn--full">Sign In</button>
+          <p style="text-align:center;font-size:0.86rem;margin:0;">
+            New to Zylo Kitchen? <a href="{{ routes.account_register_url }}" class="text-link">Create an account</a>
+          </p>
+        </div>
+      {% endform %}
+    </div>
+  </div>
+</section>

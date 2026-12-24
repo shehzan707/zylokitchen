@@ -1,0 +1,86 @@
+<section class="section-spacing">
+  <div class="container">
+    <nav class="breadcrumbs">
+      <a href="{{ routes.account_url }}">{{ 'customer.account.title' | t }}</a>
+      <span>/</span>
+      <span>Order {{ order.name }}</span>
+    </nav>
+
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1.5rem;">
+      <h1>Order {{ order.name }}</h1>
+      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+        <span class="badge badge--accent">{{ order.financial_status_label }}</span>
+        <span class="badge badge--accent">{{ order.fulfillment_status_label }}</span>
+      </div>
+    </div>
+
+    <p style="color:var(--color-text-muted);margin-bottom:1.75rem;">
+      Placed on {{ order.created_at | date: '%d %B %Y, %I:%M %p' }}
+      {%- if order.cancelled -%}
+        &mdash; <strong style="color:var(--color-danger);">Cancelled ({{ order.cancel_reason_label }})</strong>
+      {%- endif -%}
+    </p>
+
+    <div style="overflow-x:auto;">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Product</th>
+            <th>Quantity</th>
+            <th>Price</th>
+            <th>Total</th>
+            <th>Status / Tracking</th>
+            <th>Support</th>
+          </tr>
+        </thead>
+        <tbody>
+          {%- for line_item in order.line_items -%}
+            <tr>
+              <td>
+                <a href="{{ line_item.product.url }}" style="font-weight:600;">{{ line_item.title }}</a>
+              </td>
+              <td>{{ line_item.quantity }}</td>
+              <td>{{ line_item.final_price | money }}</td>
+              <td>{{ line_item.final_line_price | money }}</td>
+              <td>
+                {%- if line_item.fulfillment -%}
+                  <div>{{ line_item.fulfillment.tracking_company | default: 'Shipped' }}</div>
+                  {%- if line_item.fulfillment.tracking_url -%}
+                    <a href="{{ line_item.fulfillment.tracking_url }}" target="_blank" rel="noopener" class="text-link" style="font-size:0.8rem;">Track package</a>
+                  {%- elsif line_item.fulfillment.tracking_number -%}
+                    <span style="font-size:0.8rem;color:var(--color-text-muted);">#{{ line_item.fulfillment.tracking_number }}</span>
+                  {%- endif -%}
+                {%- else -%}
+                  <span style="color:var(--color-text-muted);">{{ order.fulfillment_status_label }}</span>
+                {%- endif -%}
+              </td>
+              <td>
+                <a
+                  class="text-link"
+                  style="font-size:0.8rem;"
+                  href="/pages/order-help?order={{ order.name | url_encode }}&product={{ line_item.title | url_encode }}&product_id={{ line_item.product_id | url_encode }}&qty={{ line_item.quantity }}&email={{ customer.email | url_encode }}&name={{ customer.name | url_encode }}"
+                >
+                  Request Return / Help
+                </a>
+              </td>
+            </tr>
+          {%- endfor -%}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card-box" style="max-width:420px;margin-top:2rem;margin-left:auto;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+        <span>Subtotal</span><span>{{ order.line_items_subtotal_price | money }}</span>
+      </div>
+      {%- for shipping_method in order.shipping_methods -%}
+        <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
+          <span>Shipping ({{ shipping_method.title }})</span><span>{{ shipping_method.price | money }}</span>
+        </div>
+      {%- endfor -%}
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem;border-top:1px solid var(--color-border);padding-top:0.6rem;margin-top:0.6rem;">
+        <span>Total</span><span>{{ order.total_net_amount | money }}</span>
+      </div>
+    </div>
+  </div>
+</section>

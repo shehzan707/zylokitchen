@@ -1,0 +1,95 @@
+<section class="section-spacing">
+  <div class="container" style="max-width:820px;">
+    <p class="eyebrow" style="margin-bottom:0.4rem;">Order Support</p>
+    <h1>{{ page.title | default: 'Returns, Exchanges & Cancellations' }}</h1>
+    <p style="color:var(--color-text-muted);margin-bottom:1.5rem;">
+      Submit a request for an eligible item. For official refund timelines and eligibility terms, please refer to our store's Shopify-managed Refund &amp; Return Policy.
+    </p>
+
+    <div class="card-box">
+      <p style="font-size:0.86rem;background:var(--color-bg);border:1px solid var(--color-border);padding:0.75rem 1rem;border-radius:6px;margin-bottom:1.25rem;color:var(--color-text-muted);">
+        Note: Refunds, approvals, and inventory restoration are processed strictly through Shopify / your connected returns app. No refund is marked complete until confirmed by Shopify.
+      </p>
+
+      {% form 'contact', id: 'OrderRequestForm', data-request-form: 'true' %}
+        {%- if form.posted_successfully? -%}
+          <div style="background:var(--color-bg);border:1px solid var(--color-accent);padding:1rem;border-radius:6px;margin-bottom:1.25rem;">
+            <strong style="color:var(--color-accent);">Request received</strong>
+            <p style="margin:0.35rem 0 0;font-size:0.9rem;">
+              We have logged your request details. Our support team will verify eligibility in Shopify and update you via email.
+            </p>
+          </div>
+        {%- endif -%}
+
+        <div style="display:grid;gap:1rem;">
+          <input type="hidden" name="contact[tags]" value="order-request">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
+            <div>
+              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Order Number</label>
+              <input type="text" name="contact[order_number]" class="field-input" data-prefill="order" placeholder="#1001" required>
+            </div>
+            <div>
+              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Request Type</label>
+              <select name="contact[request_type]" class="field-select" required>
+                <option value="Return">Return</option>
+                <option value="Exchange">Exchange</option>
+                <option value="Cancellation">Cancellation</option>
+              </select>
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+            <div>
+              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Product Name</label>
+              <input type="text" name="contact[product_name]" class="field-input" data-prefill="product" required>
+            </div>
+            <div>
+              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Product ID (auto-filled)</label>
+              <input type="text" name="contact[product_id]" class="field-input" data-prefill="product_id">
+            </div>
+            <div>
+              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Quantity</label>
+              <input type="number" name="contact[quantity]" min="1" value="1" class="field-input" data-prefill="qty">
+            </div>
+          </div>
+
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
+            <div>
+              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Customer Name</label>
+              <input type="text" name="contact[name]" class="field-input" data-prefill="name" required>
+            </div>
+            <div>
+              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Email</label>
+              <input type="email" name="contact[email]" class="field-input" data-prefill="email" required>
+            </div>
+          </div>
+
+          <div>
+            <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Reason for Request</label>
+            <select name="contact[reason]" class="field-select" required>
+              <option value="Damaged on arrival">Damaged on arrival</option>
+              <option value="Wrong item received">Wrong item received</option>
+              <option value="Missing item or part">Missing item or part</option>
+              <option value="Changed my mind before dispatch">Changed my mind before dispatch</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+
+          <div>
+            <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Additional Details (optional)</label>
+            <textarea name="contact[body]" rows="4" class="field-textarea" placeholder="Describe the issue briefly."></textarea>
+          </div>
+
+          <button type="submit" class="btn btn--primary" style="justify-self:start;">Submit Request</button>
+        </div>
+      {% endform %}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Order Help & Requests",
+  "settings": []
+}
+{% endschema %}

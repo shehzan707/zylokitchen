@@ -1,0 +1,29 @@
+{%- liquid
+  assign target = product.selected_or_first_available_variant | default: product
+  assign price = target.price
+  assign compare_at_price = target.compare_at_price
+  assign on_sale = false
+  assign savings = 0
+  assign discount_pct = 0
+
+  if compare_at_price != blank and compare_at_price > price
+    assign on_sale = true
+    assign savings = compare_at_price | minus: price
+    assign discount_pct = savings | times: 100.0 | divided_by: compare_at_price | round
+  endif
+-%}
+
+<div class="price{% if large %} price--lg{% endif %}">
+  <span class="price__current">{{ price | money }}</span>
+  {%- if on_sale -%}
+    <span class="price__compare" data-promo-compare>
+      <span class="visually-hidden">{{ 'products.product.mrp' | t }}</span>
+      {{ compare_at_price | money }}
+    </span>
+    {%- if show_savings -%}
+      <span class="price__savings" data-promo-badge>
+        {{ 'products.product.save' | t }} {{ savings | money }} ({{ discount_pct }}% {{ 'products.product.off' | t }})
+      </span>
+    {%- endif -%}
+  {%- endif -%}
+</div>

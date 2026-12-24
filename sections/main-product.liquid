@@ -1,0 +1,291 @@
+{%- assign current_variant = product.selected_or_first_available_variant -%}
+<script>
+  window.ZyloCurrentProduct = {
+    handle: {{ product.handle | json }},
+    title: {{ product.title | json }},
+    url: {{ product.url | json }},
+    image: {% if product.featured_image %}{{ product.featured_image | image_url: width: 480 | json }}{% else %}""{% endif %},
+    price: {{ current_variant.price | json }}
+  };
+</script>
+
+<section class="section-spacing" style="padding-top:1.5rem;">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{{ routes.root_url }}">Home</a>
+      <span>/</span>
+      {%- if collection -%}
+        <a href="{{ collection.url }}">{{ collection.title }}</a>
+        <span>/</span>
+      {%- else -%}
+        <a href="{{ routes.all_products_collection_url }}">Products</a>
+        <span>/</span>
+      {%- endif -%}
+      <span>{{ product.title }}</span>
+    </nav>
+
+    <div class="pdp-grid">
+      <!-- Media Gallery -->
+      <div>
+        <div class="pdp-gallery__main">
+          {%- for media in product.media -%}
+            <div
+              data-media-panel="{{ media.id }}"
+              style="{% unless forloop.first %}display:none;{% endunless %}width:100%;height:100%;"
+            >
+              {%- case media.media_type -%}
+                {%- when 'image' -%}
+                  <img
+                    src="{{ media | image_url: width: 1200 }}"
+                    alt="{{ media.alt | default: product.title | escape }}"
+                    loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                    data-zoom-src="{{ media | image_url: width: 1800 }}"
+                    style="cursor:zoom-in;"
+                  >
+                {%- when 'video' -%}
+                  {{ media | video_tag: controls: true, image_size: '1000x' }}
+                {%- when 'external_video' -%}
+                  {{ media | external_video_tag }}
+              {%- endcase -%}
+            </div>
+          {%- else -%}
+            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);">
+              No media uploaded yet
+            </div>
+          {%- endfor -%}
+        </div>
+
+        {%- if product.media.size > 1 -%}
+          <div class="pdp-thumbs">
+            {%- for media in product.media -%}
+              <button
+                type="button"
+                class="pdp-thumb{% if forloop.first %} is-active{% endif %}"
+                data-media-thumb
+                data-media-target="{{ media.id }}"
+                aria-label="View media {{ forloop.index }}"
+              >
+                <img src="{{ media.preview_image | image_url: width: 160 }}" alt="{{ media.alt | default: product.title | escape }}" loading="lazy">
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+      </div>
+
+      <!-- Product Info -->
+      <div class="pdp-info">
+        <div>
+          {%- unless product.available -%}
+            <span class="badge badge--sold-out" style="margin-bottom:0.5rem;">{{ 'products.product.sold_out' | t }}</span>
+          {%- endunless -%}
+          <h1 style="margin-bottom:0.5rem;">{{ product.title }}</h1>
+          {% render 'price', product: product, show_savings: true, large: true %}
+          <p style="font-size:0.8rem;color:var(--color-text-muted);margin:0.35rem 0 0;">
+            {{ 'products.product.tax_inclusive' | t }}
+          </p>
+        </div>
+
+        {%- assign bulk_tiers = product.metafields.custom.bulk_offers.value -%}
+        {%- if bulk_tiers != blank and bulk_tiers.size > 0 -%}
+          <div class="bulk-tiers">
+            <div style="font-weight:700;font-size:0.9rem;color:var(--color-primary);">
+              {{ 'products.product.bulk_offers' | t }}
+            </div>
+            {%- for tier in bulk_tiers -%}
+              {%- assign t_qty = tier.quantity | plus: 0 -%}
+              {%- assign t_unit = tier.unit_price | plus: 0 -%}
+              {%- assign t_total = t_qty | times: t_unit -%}
+              {%- assign base_total = current_variant.price | divided_by: 100.0 | times: t_qty -%}
+              {%- assign t_save = base_total | minus: t_total -%}
+              <button
+                type="button"
+                class="bulk-tier-btn"
+                data-bulk-qty="{{ t_qty }}"
+              >
+                <span><strong>Buy {{ t_qty }}</strong> &mdash; ₹{{ t_unit }}/pc</span>
+                <span style="color:var(--color-accent);font-weight:600;">
+                  Total ₹{{ t_total }}{% if t_save > 0 %} (Save ₹{{ t_save | round }}){% endif %}
+                </span>
+              </button>
+            {%- endfor -%}
+            <p style="font-size:0.74rem;color:var(--color-text-muted);margin:0.55rem 0 0;">
+              Quantity offer applies automatically at checkout via Shopify Discounts.
+            </p>
+          </div>
+        {%- endif -%}
+
+        {% form 'product', product, data-ajax-cart-form: 'true', id: 'MainProductForm' %}
+          <input type="hidden" name="id" value="{{ current_variant.id }}">
+
+          {%- unless product.has_only_default_variant -%}
+            <div style="margin-bottom:1rem;">
+              <label for="VariantSelect" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Option</label>
+              <select id="VariantSelect" class="field-select" onchange="this.form.querySelector('[name=id]').value = this.value">
+                {%- for variant in product.variants -%}
+                  <option value="{{ variant.id }}" {% if variant == current_variant %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>
+                    {{ variant.title }} &mdash; {{ variant.price | money }}{% unless variant.available %} (Out of stock){% endunless %}
+                  </option>
+                {%- endfor -%}
+              </select>
+            </div>
+          {%- endunless -%}
+
+          <div style="display:flex;align-items:center;gap:0.85rem;margin-bottom:1rem;">
+            <label for="ProductQtyInput" style="font-size:0.88rem;font-weight:600;">{{ 'products.product.quantity' | t }}</label>
+            <div class="qty-selector">
+              <button type="button" aria-label="Decrease quantity" data-qty-step="-1">−</button>
+              <input id="ProductQtyInput" type="number" name="quantity" value="1" min="1">
+              <button type="button" aria-label="Increase quantity" data-qty-step="1">+</button>
+            </div>
+          </div>
+
+          <div class="pdp-actions" id="MainAtcTrigger">
+            {%- if product.available -%}
+              <button type="submit" class="btn btn--primary btn--full">
+                {{ 'products.product.add_to_cart' | t }}
+              </button>
+              <button type="submit" class="btn btn--accent btn--full" data-buy-now>
+                {{ 'products.product.buy_now' | t }}
+              </button>
+            {%- else -%}
+              <button type="button" class="btn btn--subtle btn--full" disabled>
+                {{ 'products.product.sold_out' | t }}
+              </button>
+            {%- endif -%}
+
+            <button
+              type="button"
+              class="btn btn--secondary btn--full btn--sm"
+              data-wishlist-toggle
+              data-product-handle="{{ product.handle | escape }}"
+              data-product-title="{{ product.title | escape }}"
+              data-product-url="{{ product.url }}"
+              data-product-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 480 }}{% endif %}"
+              data-product-price="{{ current_variant.price }}"
+            >
+              {% render 'icons', name: 'heart' %} Save to Wishlist
+            </button>
+          </div>
+        {% endform %}
+
+        <!-- PIN-Code Serviceability Checker -->
+        <div class="pdp-pincode">
+          <div style="font-weight:600;font-size:0.88rem;color:var(--color-primary);">
+            {{ 'products.product.pincode_label' | t }}
+          </div>
+          <form class="pdp-pincode__row" data-pincode-form>
+            <input
+              type="text"
+              inputmode="numeric"
+              maxlength="6"
+              class="field-input"
+              placeholder="{{ 'products.product.pincode_placeholder' | t }}"
+              aria-label="Delivery PIN code"
+            >
+            <button type="submit" class="btn btn--secondary btn--sm">{{ 'products.product.pincode_check' | t }}</button>
+          </form>
+          <div class="pdp-pincode__msg" data-pincode-msg>{{ settings.shipping_disclaimer }}</div>
+        </div>
+
+        <!-- Expandable Product Details -->
+        <div class="accordion">
+          {%- if product.description != blank -%}
+            <details open>
+              <summary>Description <span>+</span></summary>
+              <div class="accordion__content rte">{{ product.description }}</div>
+            </details>
+          {%- endif -%}
+
+          {%- if product.metafields.custom.features != blank -%}
+            <details>
+              <summary>Features &amp; Benefits <span>+</span></summary>
+              <div class="accordion__content rte">{{ product.metafields.custom.features | metafield_tag }}</div>
+            </details>
+          {%- endif -%}
+
+          {%- if product.metafields.custom.usage_instructions != blank -%}
+            <details>
+              <summary>Usage Instructions <span>+</span></summary>
+              <div class="accordion__content rte">{{ product.metafields.custom.usage_instructions | metafield_tag }}</div>
+            </details>
+          {%- endif -%}
+
+          {%- if product.metafields.custom.dimensions != blank or product.metafields.custom.weight != blank or product.metafields.custom.material != blank -%}
+            <details>
+              <summary>Dimensions, Weight &amp; Material <span>+</span></summary>
+              <div class="accordion__content">
+                <ul style="margin:0;padding-left:1.2rem;display:grid;gap:0.35rem;">
+                  {%- if product.metafields.custom.material != blank -%}<li><strong>Material:</strong> {{ product.metafields.custom.material }}</li>{%- endif -%}
+                  {%- if product.metafields.custom.dimensions != blank -%}<li><strong>Dimensions:</strong> {{ product.metafields.custom.dimensions }}</li>{%- endif -%}
+                  {%- if product.metafields.custom.weight != blank -%}<li><strong>Weight:</strong> {{ product.metafields.custom.weight }}</li>{%- endif -%}
+                </ul>
+              </div>
+            </details>
+          {%- endif -%}
+
+          {%- if product.metafields.custom.care_instructions != blank -%}
+            <details>
+              <summary>Care Instructions <span>+</span></summary>
+              <div class="accordion__content rte">{{ product.metafields.custom.care_instructions | metafield_tag }}</div>
+            </details>
+          {%- endif -%}
+
+          <details>
+            <summary>Shipping Information <span>+</span></summary>
+            <div class="accordion__content">
+              Free shipping on orders above ₹{{ settings.free_shipping_threshold | default: 1999 }}. Shipping charges for other orders are calculated at checkout.
+            </div>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- Frequently Bought Together -->
+    {%- assign fbt_list = product.metafields.custom.frequently_bought.value -%}
+    {%- if fbt_list != blank -%}
+      <div style="margin-top:4rem;">
+        <h2 style="margin-bottom:1.5rem;">{{ 'products.product.frequently_bought' | t }}</h2>
+        <div class="grid grid--4">
+          {%- for item in fbt_list limit: 4 -%}
+            {% render 'product-card', product: item %}
+          {%- endfor -%}
+        </div>
+      </div>
+    {%- endif -%}
+
+    <!-- App Blocks (Reviews etc.) -->
+    {%- for block in section.blocks -%}
+      {%- if block.type == '@app' -%}
+        <div style="margin-top:3.5rem;">{% render block %}</div>
+      {%- endif -%}
+    {%- endfor -%}
+  </div>
+</section>
+
+<!-- Sticky Mobile Add to Cart -->
+{%- if product.available -%}
+  <div class="sticky-atc" id="StickyAtcBar">
+    <div style="min-width:0;">
+      <div style="font-size:0.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ product.title }}</div>
+      <div style="font-size:0.88rem;font-weight:700;color:var(--color-primary);">{{ current_variant.price | money }}</div>
+    </div>
+    <button type="button" class="btn btn--primary btn--sm" data-quick-add data-variant-id="{{ current_variant.id }}">
+      {{ 'products.product.add_to_cart' | t }}
+    </button>
+  </div>
+{%- endif -%}
+
+<!-- Zoom Lightbox -->
+<div class="lightbox" id="ProductLightbox" aria-hidden="true">
+  <button type="button" class="lightbox__close" data-close-drawer aria-label="Close zoom">&times;</button>
+  <img id="ProductLightboxImg" src="" alt="{{ product.title | escape }}">
+</div>
+
+{% schema %}
+{
+  "name": "Product Main",
+  "blocks": [
+    { "type": "@app" }
+  ]
+}
+{% endschema %}

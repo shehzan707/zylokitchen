@@ -1,0 +1,27 @@
+<section class="section-spacing">
+  <div class="container" style="max-width:820px;">
+    <nav class="breadcrumbs">
+      <a href="{{ routes.account_url }}">{{ 'customer.account.title' | t }}</a>
+      <span>/</span>
+      <span>Saved Addresses</span>
+    </nav>
+    <h1 style="margin-bottom:1.5rem;">Saved Addresses</h1>
+
+    <div class="grid grid--2" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));">
+      {%- for address in customer.addresses -%}
+        <div class="card-box">
+          {%- if address == customer.default_address -%}
+            <span class="badge badge--accent" style="margin-bottom:0.5rem;">Default</span>
+          {%- endif -%}
+          <div style="font-size:0.92rem;line-height:1.6;">
+            {{ address | format_address }}
+          </div>
+        </div>
+      {%- else -%}
+        <div class="card-box">
+          <p style="color:var(--color-text-muted);margin:0;">No saved addresses yet.</p>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
