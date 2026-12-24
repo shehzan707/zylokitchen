@@ -1,0 +1,66 @@
+<section class="section-spacing benefits-section">
+  <div class="container">
+    <div class="benefits-grid">
+      {%- for block in section.blocks -%}
+        <div class="benefit-item" {{ block.shopify_attributes }}>
+          <span class="benefit-item__icon" aria-hidden="true">
+            {%- case block.settings.icon -%}
+              {%- when 'sparkles' -%}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+              {%- when 'home' -%}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/><path d="M9.5 20v-6h5v6"/></svg>
+              {%- when 'shield' -%}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+              {%- when 'support' -%}
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 13v-2a8 8 0 0 1 16 0v2"/><path d="M4 13a2 2 0 0 0-2 2v1a2 2 0 0 0 2 2h1v-5H4z"/><path d="M20 13a2 2 0 0 1 2 2v1a2 2 0 0 1-2 2h-1v-5h1z"/><path d="M19 18a4 4 0 0 1-4 4h-2"/></svg>
+            {%- endcase -%}
+          </span>
+          <h3 class="benefit-item__title">{{ block.settings.title }}</h3>
+          {%- if block.settings.description != blank -%}
+            <p class="benefit-item__text">{{ block.settings.description }}</p>
+          {%- endif -%}
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</section>
+
+{% schema %}
+{
+  "name": "Brand Benefits",
+  "max_blocks": 4,
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "sparkles", "label": "Selected" },
+            { "value": "home", "label": "Everyday Essentials" },
+            { "value": "shield", "label": "Secure Checkout" },
+            { "value": "support", "label": "Customer Support" }
+          ],
+          "default": "sparkles"
+        },
+        { "type": "text", "id": "title", "label": "Title", "default": "Thoughtfully Selected Products" },
+        { "type": "text", "id": "description", "label": "Short note (optional)" }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Brand Benefits",
+      "blocks": [
+        { "type": "benefit", "settings": { "icon": "sparkles", "title": "Thoughtfully Selected Products", "description": "Chosen for durability and clean everyday design." } },
+        { "type": "benefit", "settings": { "icon": "home", "title": "Practical Everyday Essentials", "description": "Functional tools made for real daily cooking." } },
+        { "type": "benefit", "settings": { "icon": "shield", "title": "Secure Checkout", "description": "Protected payments handled directly through Shopify." } },
+        { "type": "benefit", "settings": { "icon": "support", "title": "Dedicated Customer Support", "description": "Reach our team anytime via email or phone." } }
+      ]
+    }
+  ]
+}
+{% endschema %}

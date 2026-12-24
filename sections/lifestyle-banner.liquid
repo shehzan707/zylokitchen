@@ -6,10 +6,10 @@
           {{ section.settings.image | image_url: width: 1000 | image_tag: loading: 'lazy', alt: section.settings.image.alt | default: section.settings.heading }}
         {%- else -%}
           <img
-            src="{{ 'zylo-poster-combos.jpg' | asset_url }}"
+            src="{{ 'zylo-lifestyle-split.jpg' | asset_url }}"
             alt="{{ section.settings.heading | escape }}"
-            width="1344"
-            height="756"
+            width="1100"
+            height="825"
             loading="lazy"
           >
         {%- endif -%}

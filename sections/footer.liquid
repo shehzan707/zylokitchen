@@ -27,34 +27,33 @@
       </div>
 
       <div>
-        <h3>Shop</h3>
+        <h3>Quick Links</h3>
         <ul class="footer-links">
           {%- if section.settings.menu_shop != blank and linklists[section.settings.menu_shop].links.size > 0 -%}
             {%- for link in linklists[section.settings.menu_shop].links -%}
               <li><a href="{{ link.url }}">{{ link.title }}</a></li>
             {%- endfor -%}
           {%- else -%}
-            <li><a href="{{ routes.all_products_collection_url }}">All Products</a></li>
-            <li><a href="/collections/bestsellers">Bestsellers</a></li>
-            <li><a href="/collections/combos">Combo Offers</a></li>
-            <li><a href="/pages/wishlist">Wishlist</a></li>
+            <li><a href="{{ routes.root_url }}">Home</a></li>
+            <li><a href="{{ routes.all_products_collection_url }}">Products</a></li>
+            <li><a href="/pages/about-us">Our Story</a></li>
+            <li><a href="/pages/contact">Contact</a></li>
           {%- endif -%}
         </ul>
       </div>
 
       <div>
-        <h3>Support</h3>
+        <h3>Customer Support</h3>
         <ul class="footer-links">
           {%- if section.settings.menu_support != blank and linklists[section.settings.menu_support].links.size > 0 -%}
             {%- for link in linklists[section.settings.menu_support].links -%}
               <li><a href="{{ link.url }}">{{ link.title }}</a></li>
             {%- endfor -%}
           {%- else -%}
-            <li><a href="/pages/about-us">About Us</a></li>
-            <li><a href="/pages/contact">Contact Us</a></li>
-            <li><a href="/pages/care-guide">Product Care Guide</a></li>
+            <li><a href="{{ routes.account_url }}">Order Tracking</a></li>
+            <li><a href="/pages/order-help">Returns &amp; Exchanges</a></li>
             <li><a href="/pages/faqs">FAQs</a></li>
-            <li><a href="/pages/order-help">Order Help & Returns</a></li>
+            <li><a href="/pages/care-guide">Product Care Guide</a></li>
           {%- endif -%}
         </ul>
       </div>

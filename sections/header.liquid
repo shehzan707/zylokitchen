@@ -54,9 +54,8 @@
           {%- endfor -%}
         {%- else -%}
           <li class="nav-item"><a class="nav-link" href="{{ routes.root_url }}">Home</a></li>
-          <li class="nav-item"><a class="nav-link" href="{{ routes.all_products_collection_url }}">Shop All</a></li>
-          <li class="nav-item"><a class="nav-link" href="/collections/combos">Combos</a></li>
-          <li class="nav-item"><a class="nav-link" href="/pages/about-us">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="{{ routes.all_products_collection_url }}">Products</a></li>
+          <li class="nav-item"><a class="nav-link" href="/pages/about-us">Our Story</a></li>
           <li class="nav-item"><a class="nav-link" href="/pages/contact">Contact</a></li>
         {%- endif -%}
       </ul>
@@ -135,13 +134,11 @@
         {%- endfor -%}
       {%- else -%}
         <li><a href="{{ routes.root_url }}">Home</a></li>
-        <li><a href="{{ routes.all_products_collection_url }}">Shop All</a></li>
-        <li><a href="/collections/combos">Combos</a></li>
-        <li><a href="/pages/about-us">About Us</a></li>
-        <li><a href="/pages/care-guide">Product Care Guide</a></li>
-        <li><a href="/pages/faqs">FAQs</a></li>
-        <li><a href="/pages/order-help">Order Help</a></li>
+        <li><a href="{{ routes.all_products_collection_url }}">Products</a></li>
+        <li><a href="/pages/about-us">Our Story</a></li>
         <li><a href="/pages/contact">Contact</a></li>
+        <li><a href="/pages/wishlist">Wishlist</a></li>
+        <li><a href="{{ routes.account_url }}">Account &amp; Orders</a></li>
       {%- endif -%}
     </ul>
   </div>

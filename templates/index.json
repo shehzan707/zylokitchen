@@ -5,89 +5,31 @@
       "settings": {
         "eyebrow": "Zylo Kitchen",
         "heading": "Every Kitchen Deserves Better.",
-        "subheading": "Durable, minimal kitchen tools and household essentials thoughtfully designed for everyday Indian cooking.",
-        "primary_label": "Explore Our Collection",
-        "secondary_label": "Shop Combos"
-      }
-    },
-    "trust_strip": {
-      "type": "trust-strip",
-      "blocks": {
-        "t_1": { "type": "item", "settings": { "text": "Free shipping above ₹1,999" } },
-        "t_2": { "type": "item", "settings": { "text": "Bulk & Combo savings at checkout" } },
-        "t_3": { "type": "item", "settings": { "text": "Practical design for Indian homes" } },
-        "t_4": { "type": "item", "settings": { "text": "Dedicated support · Mon–Sat" } }
-      },
-      "block_order": ["t_1", "t_2", "t_3", "t_4"]
-    },
-    "categories": {
-      "type": "shop-by-category",
-      "blocks": {
-        "cat_1": { "type": "category", "settings": { "title": "Food Prep" } },
-        "cat_2": { "type": "category", "settings": { "title": "Kitchen Appliances" } },
-        "cat_3": { "type": "category", "settings": { "title": "Cleaning Essentials" } },
-        "cat_4": { "type": "category", "settings": { "title": "Value Combos" } }
-      },
-      "block_order": ["cat_1", "cat_2", "cat_3", "cat_4"],
-      "settings": {
-        "eyebrow": "Curated For You",
-        "heading": "Shop by Category"
+        "subheading": "Thoughtfully designed kitchen essentials that make everyday living simpler, smarter and better.",
+        "primary_label": "Explore Our Collection"
       }
     },
     "essentials": {
       "type": "featured-collection",
       "settings": {
-        "eyebrow": "Daily Use",
+        "eyebrow": "Shop Essentials",
         "heading": "Everyday Essentials",
-        "products_to_show": 4,
-        "alt_surface": true
+        "products_to_show": 8,
+        "alt_surface": false,
+        "show_view_all": true,
+        "view_all_label": "Shop All"
       }
     },
-    "posters": {
-      "type": "poster-grid",
-      "blocks": {
-        "post_1": {
-          "type": "poster",
-          "settings": {
-            "eyebrow": "Food Prep",
-            "title": "Designed for Daily Prep",
-            "caption": "Clean stainless steel and durable kitchen staples that keep cooking calm and effortless.",
-            "cta_label": "Shop Prep Essentials"
-          }
-        },
-        "post_2": {
-          "type": "poster",
-          "settings": {
-            "eyebrow": "Kitchen Care",
-            "title": "Keep Your Space Spotless",
-            "caption": "Practical brushes and quick-dry mops for tidy counters and easy cleanup after every meal.",
-            "cta_label": "Shop Cleaning"
-          }
-        }
-      },
-      "block_order": ["post_1", "post_2"],
+    "lifestyle": {
+      "type": "lifestyle-banner",
       "settings": {
-        "eyebrow": "Curated Stories",
-        "heading": "Made for Everyday Rituals",
-        "alt_surface": false
-      }
-    },
-    "bestsellers": {
-      "type": "featured-collection",
-      "settings": {
-        "eyebrow": "Customer Favourites",
-        "heading": "Bestsellers",
-        "products_to_show": 4,
-        "alt_surface": false
-      }
-    },
-    "new_arrivals": {
-      "type": "featured-collection",
-      "settings": {
-        "eyebrow": "Just Added",
-        "heading": "New Arrivals",
-        "products_to_show": 4,
-        "alt_surface": true
+        "image_position": "left",
+        "alt_surface": true,
+        "eyebrow": "Modern Living",
+        "heading": "Small Upgrades. Big Difference.",
+        "body": "Make everyday kitchen routines easier with practical tools designed for modern living.",
+        "button_label": "Discover Kitchen Essentials",
+        "button_link": "/collections/all"
       }
     },
     "combos": {
@@ -97,89 +39,79 @@
           "type": "combo",
           "settings": {
             "title": "Cleaning Kit",
-            "contents": "1 Dish Brush + 2 Table Mops"
+            "contents": "Brush + 2 Table Mops"
           }
         },
         "combo_2": {
           "type": "combo",
           "settings": {
             "title": "Kitchen Prep Combo",
-            "contents": "1 Stainless Steel Chopping Board + 1 Flour Sifter"
+            "contents": "Chopping Board + Flour Sifter"
           }
         }
       },
       "block_order": ["combo_1", "combo_2"],
       "settings": {
-        "eyebrow": "Curated Bundles",
-        "heading": "Combo Offers"
+        "eyebrow": "Value Bundles",
+        "heading": "Better Together. Save More.",
+        "subheading": "Thoughtfully paired essentials synced through Shopify for real bundle savings at checkout."
       }
     },
-    "lifestyle": {
-      "type": "lifestyle-banner",
-      "settings": {
-        "image_position": "right",
-        "alt_surface": false,
-        "eyebrow": "Care & Longevity",
-        "heading": "Keep your favourites in good shape.",
-        "body": "Simple, practical care tips for stainless steel prep tools, brushes, and everyday accessories so they stay reliable for years.",
-        "button_label": "Read Care Guide",
-        "button_link": "/pages/care-guide"
-      }
-    },
-    "videos": {
-      "type": "product-videos",
+    "benefits": {
+      "type": "brand-benefits",
       "blocks": {
-        "vid_1": { "type": "video_item", "settings": { "title": "Stainless Steel Chopping Board" } },
-        "vid_2": { "type": "video_item", "settings": { "title": "Portable Blender" } },
-        "vid_3": { "type": "video_item", "settings": { "title": "Table Mop & Dish Brush" } }
+        "b_1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "sparkles",
+            "title": "Thoughtfully Selected Products",
+            "description": "Chosen for durability and clean everyday design."
+          }
+        },
+        "b_2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "home",
+            "title": "Practical Everyday Essentials",
+            "description": "Functional tools made for real daily cooking."
+          }
+        },
+        "b_3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "shield",
+            "title": "Secure Checkout",
+            "description": "Protected payments handled directly through Shopify."
+          }
+        },
+        "b_4": {
+          "type": "benefit",
+          "settings": {
+            "icon": "support",
+            "title": "Dedicated Customer Support",
+            "description": "Reach our team directly via email or phone."
+          }
+        }
       },
-      "block_order": ["vid_1", "vid_2", "vid_3"],
-      "settings": {
-        "eyebrow": "See It In Action",
-        "heading": "Product Demonstrations"
-      }
+      "block_order": ["b_1", "b_2", "b_3", "b_4"]
     },
-    "brand_intro": {
-      "type": "brand-intro",
-      "blocks": {
-        "p_1": { "type": "pillar", "settings": { "title": "Practical Design", "text": "No clutter—every tool solves a real daily kitchen need." } },
-        "p_2": { "type": "pillar", "settings": { "title": "Honest Pricing", "text": "Transparent INR pricing with value bundles and quantity savings." } },
-        "p_3": { "type": "pillar", "settings": { "title": "Reliable Support", "text": "Direct support from our team at zylokitchen31@gmail.com." } }
-      },
-      "block_order": ["p_1", "p_2", "p_3"],
+    "closing": {
+      "type": "closing-banner",
       "settings": {
-        "eyebrow": "Our Philosophy",
-        "heading": "Every Kitchen Deserves Better."
-      }
-    },
-    "reviews": {
-      "type": "customer-reviews",
-      "settings": {
-        "eyebrow": "Verified Feedback",
-        "heading": "Customer Reviews"
-      }
-    },
-    "newsletter": {
-      "type": "newsletter",
-      "settings": {
-        "eyebrow": "Stay Updated",
-        "heading": "Join the Zylo Kitchen List"
+        "eyebrow": "Zylo Kitchen",
+        "heading": "Make Everyday Effortless.",
+        "subheading": "From preparing meals to keeping your kitchen clean, discover essentials that fit naturally into your daily routine.",
+        "button_label": "Explore Our Collection",
+        "button_link": "/collections/all"
       }
     }
   },
   "order": [
     "hero",
-    "trust_strip",
-    "categories",
     "essentials",
-    "posters",
-    "bestsellers",
-    "new_arrivals",
-    "combos",
     "lifestyle",
-    "videos",
-    "brand_intro",
-    "reviews",
-    "newsletter"
+    "combos",
+    "benefits",
+    "closing"
   ]
 }
