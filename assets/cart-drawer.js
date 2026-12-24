@@ -5,8 +5,12 @@
   var threshold = (window.ZyloTheme && window.ZyloTheme.freeShippingThreshold) || 199900;
 
   function formatINR(paise) {
-    var val = Math.round((Number(paise) || 0) / 100);
-    return '₹' + val.toLocaleString('en-IN');
+    var num = (Number(paise) || 0) / 100;
+    var hasPaise = Math.round(num * 100) % 100 !== 0;
+    return '₹' + num.toLocaleString('en-IN', {
+      minimumFractionDigits: hasPaise ? 2 : 0,
+      maximumFractionDigits: hasPaise ? 2 : 0
+    });
   }
 
   function updateCartCount(count) {
@@ -31,16 +35,6 @@
       overlay.setAttribute('aria-hidden', 'false');
     }
     document.body.style.overflow = 'hidden';
-  }
-
-  function closeAllDrawers() {
-    document.querySelectorAll('.drawer.is-open').forEach(function (d) {
-      d.classList.remove('is-open');
-      d.setAttribute('aria-hidden', 'true');
-    });
-    var overlay = document.getElementById('DrawerOverlay');
-    if (overlay) overlay.classList.remove('is-open');
-    document.body.style.overflow = '';
   }
 
   function renderCartDrawer(cart) {
@@ -115,34 +109,69 @@
 
   function fetchCart() {
     return fetch('/cart.js', { headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) throw new Error('Unable to load cart.');
+        return r.json();
+      })
       .then(function (cart) {
         renderCartDrawer(cart);
         return cart;
+      })
+      .catch(function (err) {
+        if (window.ZyloToast) window.ZyloToast(err.message || 'Unable to load cart');
       });
   }
 
-  function changeItem(key, qty) {
+  function changeItem(key, qty, triggerBtn) {
+    if (triggerBtn) triggerBtn.disabled = true;
     return fetch('/cart/change.js', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ id: key, quantity: Math.max(0, Number(qty)) })
     })
-      .then(function (r) { return r.json(); })
+      .then(function (r) {
+        if (!r.ok) {
+          return r.json().then(function (err) {
+            throw new Error(err.description || err.message || 'Could not update quantity.');
+          });
+        }
+        return r.json();
+      })
       .then(function (cart) {
         renderCartDrawer(cart);
         return cart;
+      })
+      .catch(function (err) {
+        if (window.ZyloToast) window.ZyloToast(err.message || 'Could not update quantity.');
+        return fetchCart();
+      })
+      .finally(function () {
+        if (triggerBtn) triggerBtn.disabled = false;
       });
   }
 
-  function addToCart(variantId, quantity, redirectCheckout) {
+  var pendingAdd = false;
+  function addToCart(variantId, quantity, redirectCheckout, triggerBtn) {
+    if (pendingAdd) return Promise.resolve();
+    pendingAdd = true;
+    var originalText = triggerBtn ? triggerBtn.textContent : '';
+    if (triggerBtn) {
+      triggerBtn.disabled = true;
+      triggerBtn.setAttribute('aria-busy', 'true');
+      triggerBtn.textContent = 'Adding...';
+    }
+
     return fetch('/cart/add.js', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify({ id: Number(variantId), quantity: Number(quantity || 1) })
     })
       .then(function (r) {
-        if (!r.ok) return r.json().then(function (err) { throw new Error(err.description || 'Could not add to cart'); });
+        if (!r.ok) {
+          return r.json().then(function (err) {
+            throw new Error(err.description || err.message || 'Could not add to cart');
+          });
+        }
         return r.json();
       })
       .then(function () {
@@ -160,6 +189,14 @@
       })
       .catch(function (err) {
         if (window.ZyloToast) window.ZyloToast(err.message || 'Unable to add item');
+      })
+      .finally(function () {
+        pendingAdd = false;
+        if (triggerBtn) {
+          triggerBtn.disabled = false;
+          triggerBtn.removeAttribute('aria-busy');
+          triggerBtn.textContent = originalText;
+        }
       });
   }
 
@@ -167,14 +204,14 @@
     var qtyBtn = e.target.closest('[data-cart-qty]');
     if (qtyBtn) {
       e.preventDefault();
-      changeItem(qtyBtn.getAttribute('data-cart-qty'), qtyBtn.getAttribute('data-qty'));
+      changeItem(qtyBtn.getAttribute('data-cart-qty'), qtyBtn.getAttribute('data-qty'), qtyBtn);
       return;
     }
 
     var quickAdd = e.target.closest('[data-quick-add]');
     if (quickAdd) {
       e.preventDefault();
-      addToCart(quickAdd.getAttribute('data-variant-id'), 1, false);
+      addToCart(quickAdd.getAttribute('data-variant-id'), 1, false, quickAdd);
       return;
     }
 
@@ -191,11 +228,12 @@
     e.preventDefault();
     var idInput = form.querySelector('[name="id"]');
     var qtyInput = form.querySelector('[name="quantity"]');
-    var buyNow = e.submitter && e.submitter.hasAttribute('data-buy-now');
+    var submitter = e.submitter || form.querySelector('button[type="submit"]');
+    var buyNow = submitter && submitter.hasAttribute('data-buy-now');
     if (idInput) {
-      addToCart(idInput.value, qtyInput ? qtyInput.value : 1, buyNow);
+      addToCart(idInput.value, qtyInput ? qtyInput.value : 1, buyNow, submitter);
     }
   });
 
-  window.ZyloCart = { refresh: fetchCart, add: addToCart, open: openCartDrawer, closeAll: closeAllDrawers };
+  window.ZyloCart = { refresh: fetchCart, add: addToCart, open: openCartDrawer, formatINR: formatINR };
 })();

@@ -7,6 +7,17 @@
     image: {% if product.featured_image %}{{ product.featured_image | image_url: width: 480 | json }}{% else %}""{% endif %},
     price: {{ current_variant.price | json }}
   };
+  window.ZyloProductVariants = [
+    {%- for v in product.variants -%}
+      {
+        id: {{ v.id }},
+        price: {{ v.price }},
+        compare_at_price: {{ v.compare_at_price | default: 0 }},
+        available: {{ v.available | json }},
+        media_id: {{ v.featured_media.id | default: 'null' }}
+      }{% unless forloop.last %},{% endunless %}
+    {%- endfor -%}
+  ];
 </script>
 
 <section class="section-spacing" style="padding-top:1.5rem;">
@@ -75,15 +86,36 @@
       <!-- Product Info -->
       <div class="pdp-info">
         <div>
-          {%- unless product.available -%}
-            <span class="badge badge--sold-out" style="margin-bottom:0.5rem;">{{ 'products.product.sold_out' | t }}</span>
-          {%- endunless -%}
+          <span
+            id="PdpSoldOutBadge"
+            class="badge badge--sold-out"
+            style="margin-bottom:0.5rem;{% if product.available %}display:none;{% endif %}"
+          >
+            {{ 'products.product.sold_out' | t }}
+          </span>
           <h1 style="margin-bottom:0.5rem;">{{ product.title }}</h1>
-          {% render 'price', product: product, show_savings: true, large: true %}
+          <div id="PdpPriceWrap">
+            {% render 'price', product: product, show_savings: true, large: true %}
+          </div>
           <p style="font-size:0.8rem;color:var(--color-text-muted);margin:0.35rem 0 0;">
             {{ 'products.product.tax_inclusive' | t }}
           </p>
         </div>
+
+        {%- if product.metafields.custom.short_benefits != blank -%}
+          <div class="card-box" style="padding:0.95rem 1.1rem;font-size:0.9rem;">
+            {{ product.metafields.custom.short_benefits | metafield_tag }}
+          </div>
+        {%- endif -%}
+
+        {%- if product.metafields.custom.whats_included != blank -%}
+          <div style="border:1px solid var(--color-border);border-radius:var(--radius-md);padding:0.9rem 1.1rem;background:var(--color-bg);">
+            <div style="font-weight:700;font-size:0.86rem;color:var(--color-primary);margin-bottom:0.35rem;">What's Included</div>
+            <div class="rte" style="font-size:0.88rem;color:var(--color-text-muted);">
+              {{ product.metafields.custom.whats_included | metafield_tag }}
+            </div>
+          </div>
+        {%- endif -%}
 
         {%- assign bulk_tiers = product.metafields.custom.bulk_offers.value -%}
         {%- if bulk_tiers != blank and bulk_tiers.size > 0 -%}
@@ -97,11 +129,7 @@
               {%- assign t_total = t_qty | times: t_unit -%}
               {%- assign base_total = current_variant.price | divided_by: 100.0 | times: t_qty -%}
               {%- assign t_save = base_total | minus: t_total -%}
-              <button
-                type="button"
-                class="bulk-tier-btn"
-                data-bulk-qty="{{ t_qty }}"
-              >
+              <button type="button" class="bulk-tier-btn" data-bulk-qty="{{ t_qty }}">
                 <span><strong>Buy {{ t_qty }}</strong> &mdash; ₹{{ t_unit }}/pc</span>
                 <span style="color:var(--color-accent);font-weight:600;">
                   Total ₹{{ t_total }}{% if t_save > 0 %} (Save ₹{{ t_save | round }}){% endif %}
@@ -109,20 +137,20 @@
               </button>
             {%- endfor -%}
             <p style="font-size:0.74rem;color:var(--color-text-muted);margin:0.55rem 0 0;">
-              Quantity offer applies automatically at checkout via Shopify Discounts.
+              Eligible bulk savings apply automatically in your cart and at checkout.
             </p>
           </div>
         {%- endif -%}
 
         {% form 'product', product, data-ajax-cart-form: 'true', id: 'MainProductForm' %}
-          <input type="hidden" name="id" value="{{ current_variant.id }}">
+          <input type="hidden" name="id" id="SelectedVariantId" value="{{ current_variant.id }}">
 
           {%- unless product.has_only_default_variant -%}
             <div style="margin-bottom:1rem;">
               <label for="VariantSelect" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Option</label>
-              <select id="VariantSelect" class="field-select" onchange="this.form.querySelector('[name=id]').value = this.value">
+              <select id="VariantSelect" class="field-select" data-variant-select>
                 {%- for variant in product.variants -%}
-                  <option value="{{ variant.id }}" {% if variant == current_variant %}selected{% endif %} {% unless variant.available %}disabled{% endunless %}>
+                  <option value="{{ variant.id }}" {% if variant == current_variant %}selected{% endif %}>
                     {{ variant.title }} &mdash; {{ variant.price | money }}{% unless variant.available %} (Out of stock){% endunless %}
                   </option>
                 {%- endfor -%}
@@ -140,18 +168,24 @@
           </div>
 
           <div class="pdp-actions" id="MainAtcTrigger">
-            {%- if product.available -%}
-              <button type="submit" class="btn btn--primary btn--full">
-                {{ 'products.product.add_to_cart' | t }}
-              </button>
-              <button type="submit" class="btn btn--accent btn--full" data-buy-now>
-                {{ 'products.product.buy_now' | t }}
-              </button>
-            {%- else -%}
-              <button type="button" class="btn btn--subtle btn--full" disabled>
-                {{ 'products.product.sold_out' | t }}
-              </button>
-            {%- endif -%}
+            <button
+              type="submit"
+              id="PdpAddBtn"
+              class="btn btn--primary btn--full"
+              {% unless current_variant.available %}disabled{% endunless %}
+            >
+              {% if current_variant.available %}{{ 'products.product.add_to_cart' | t }}{% else %}{{ 'products.product.sold_out' | t }}{% endif %}
+            </button>
+
+            <button
+              type="submit"
+              id="PdpBuyNowBtn"
+              class="btn btn--accent btn--full"
+              data-buy-now
+              {% unless current_variant.available %}style="display:none;"{% endunless %}
+            >
+              {{ 'products.product.buy_now' | t }}
+            </button>
 
             <button
               type="button"
@@ -168,24 +202,64 @@
           </div>
         {% endform %}
 
-        <!-- PIN-Code Serviceability Checker -->
-        <div class="pdp-pincode">
-          <div style="font-weight:600;font-size:0.88rem;color:var(--color-primary);">
-            {{ 'products.product.pincode_label' | t }}
+        <!-- Back-in-Stock Notify Me Form (shown when unavailable) -->
+        <div id="BackInStockBox" class="card-box" style="{% if current_variant.available %}display:none;{% endif %}padding:1rem;">
+          <div style="font-weight:700;font-size:0.9rem;color:var(--color-primary);margin-bottom:0.25rem;">
+            Notify me when available
           </div>
-          <form class="pdp-pincode__row" data-pincode-form>
-            <input
-              type="text"
-              inputmode="numeric"
-              maxlength="6"
-              class="field-input"
-              placeholder="{{ 'products.product.pincode_placeholder' | t }}"
-              aria-label="Delivery PIN code"
-            >
-            <button type="submit" class="btn btn--secondary btn--sm">{{ 'products.product.pincode_check' | t }}</button>
-          </form>
-          <div class="pdp-pincode__msg" data-pincode-msg>{{ settings.shipping_disclaimer }}</div>
+          <p style="font-size:0.82rem;color:var(--color-text-muted);margin:0 0 0.7rem;">
+            Enter your email and we will let you know when this item is back in stock.
+          </p>
+          {% form 'contact', id: 'BackInStockForm' %}
+            <input type="hidden" name="contact[tags]" value="back-in-stock">
+            <input type="hidden" name="contact[body]" value="Back-in-stock request for: {{ product.title | escape }} ({{ current_variant.title | escape }})">
+            <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+              <input
+                type="email"
+                name="contact[email]"
+                class="field-input"
+                required
+                placeholder="your@email.com"
+                aria-label="Email for back-in-stock alert"
+                style="flex:1;min-width:170px;"
+              >
+              <button type="submit" class="btn btn--primary btn--sm">Notify me</button>
+            </div>
+            {%- if form.posted_successfully? -%}
+              <p style="color:var(--color-accent);font-size:0.82rem;margin:0.5rem 0 0;font-weight:600;">
+                Thank you! We've noted your request.
+              </p>
+            {%- endif -%}
+          {% endform %}
         </div>
+
+        <!-- Delivery / PIN-Code Serviceability -->
+        {%- if settings.ipshipment_api_endpoint != blank -%}
+          <div class="pdp-pincode">
+            <div style="font-weight:600;font-size:0.88rem;color:var(--color-primary);">
+              {{ 'products.product.pincode_label' | t }}
+            </div>
+            <form class="pdp-pincode__row" data-pincode-form>
+              <input
+                type="text"
+                inputmode="numeric"
+                maxlength="6"
+                class="field-input"
+                placeholder="{{ 'products.product.pincode_placeholder' | t }}"
+                aria-label="Delivery PIN code"
+              >
+              <button type="submit" class="btn btn--secondary btn--sm">{{ 'products.product.pincode_check' | t }}</button>
+            </form>
+            <div class="pdp-pincode__msg" data-pincode-msg>{{ settings.shipping_disclaimer }}</div>
+          </div>
+        {%- else -%}
+          <div class="pdp-pincode">
+            <div style="font-weight:600;font-size:0.88rem;color:var(--color-primary);">Shipping &amp; Delivery</div>
+            <p style="font-size:0.84rem;color:var(--color-text-muted);margin:0.35rem 0 0;">
+              Free shipping on orders of ₹{{ settings.free_shipping_threshold | default: 1999 }} or more. Exact shipping options and delivery availability are confirmed at checkout.
+            </p>
+          </div>
+        {%- endif -%}
 
         <!-- Expandable Product Details -->
         <div class="accordion">
@@ -210,13 +284,14 @@
             </details>
           {%- endif -%}
 
-          {%- if product.metafields.custom.dimensions != blank or product.metafields.custom.weight != blank or product.metafields.custom.material != blank -%}
+          {%- if product.metafields.custom.dimensions != blank or product.metafields.custom.weight != blank or product.metafields.custom.material != blank or product.metafields.custom.capacity != blank -%}
             <details>
-              <summary>Dimensions, Weight &amp; Material <span>+</span></summary>
+              <summary>Dimensions, Weight, Capacity &amp; Material <span>+</span></summary>
               <div class="accordion__content">
                 <ul style="margin:0;padding-left:1.2rem;display:grid;gap:0.35rem;">
                   {%- if product.metafields.custom.material != blank -%}<li><strong>Material:</strong> {{ product.metafields.custom.material }}</li>{%- endif -%}
                   {%- if product.metafields.custom.dimensions != blank -%}<li><strong>Dimensions:</strong> {{ product.metafields.custom.dimensions }}</li>{%- endif -%}
+                  {%- if product.metafields.custom.capacity != blank -%}<li><strong>Capacity:</strong> {{ product.metafields.custom.capacity }}</li>{%- endif -%}
                   {%- if product.metafields.custom.weight != blank -%}<li><strong>Weight:</strong> {{ product.metafields.custom.weight }}</li>{%- endif -%}
                 </ul>
               </div>
@@ -230,10 +305,17 @@
             </details>
           {%- endif -%}
 
+          {%- if product.metafields.custom.faqs != blank -%}
+            <details>
+              <summary>Product FAQs <span>+</span></summary>
+              <div class="accordion__content rte">{{ product.metafields.custom.faqs | metafield_tag }}</div>
+            </details>
+          {%- endif -%}
+
           <details>
             <summary>Shipping Information <span>+</span></summary>
             <div class="accordion__content">
-              Free shipping on orders above ₹{{ settings.free_shipping_threshold | default: 1999 }}. Shipping charges for other orders are calculated at checkout.
+              Free shipping on orders of ₹{{ settings.free_shipping_threshold | default: 1999 }} or more. Shipping charges for smaller orders are calculated at checkout.
             </div>
           </details>
         </div>
@@ -263,17 +345,21 @@
 </section>
 
 <!-- Sticky Mobile Add to Cart -->
-{%- if product.available -%}
-  <div class="sticky-atc" id="StickyAtcBar">
-    <div style="min-width:0;">
-      <div style="font-size:0.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ product.title }}</div>
-      <div style="font-size:0.88rem;font-weight:700;color:var(--color-primary);">{{ current_variant.price | money }}</div>
-    </div>
-    <button type="button" class="btn btn--primary btn--sm" data-quick-add data-variant-id="{{ current_variant.id }}">
-      {{ 'products.product.add_to_cart' | t }}
-    </button>
+<div class="sticky-atc" id="StickyAtcBar" {% unless current_variant.available %}style="display:none;"{% endunless %}>
+  <div style="min-width:0;">
+    <div style="font-size:0.82rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">{{ product.title }}</div>
+    <div id="StickyAtcPrice" style="font-size:0.88rem;font-weight:700;color:var(--color-primary);">{{ current_variant.price | money }}</div>
   </div>
-{%- endif -%}
+  <button
+    type="button"
+    id="StickyAtcBtn"
+    class="btn btn--primary btn--sm"
+    data-quick-add
+    data-variant-id="{{ current_variant.id }}"
+  >
+    {{ 'products.product.add_to_cart' | t }}
+  </button>
+</div>
 
 <!-- Zoom Lightbox -->
 <div class="lightbox" id="ProductLightbox" aria-hidden="true">

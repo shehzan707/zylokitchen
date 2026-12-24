@@ -1,36 +1,35 @@
 <section class="section-spacing">
-  <div class="container" style="max-width:820px;">
+  <div class="container" style="max-width:780px;">
     <p class="eyebrow" style="margin-bottom:0.4rem;">Order Support</p>
     <h1>{{ page.title | default: 'Returns, Exchanges & Cancellations' }}</h1>
     <p style="color:var(--color-text-muted);margin-bottom:1.5rem;">
-      Submit a request for an eligible item. For official refund timelines and eligibility terms, please refer to our store's Shopify-managed Refund &amp; Return Policy.
+      Need help with an order? Share your details below and our support team will review your request and reply within 24 business hours.
     </p>
 
     <div class="card-box">
-      <p style="font-size:0.86rem;background:var(--color-bg);border:1px solid var(--color-border);padding:0.75rem 1rem;border-radius:6px;margin-bottom:1.25rem;color:var(--color-text-muted);">
-        Note: Refunds, approvals, and inventory restoration are processed strictly through Shopify / your connected returns app. No refund is marked complete until confirmed by Shopify.
-      </p>
-
       {% form 'contact', id: 'OrderRequestForm', data-request-form: 'true' %}
         {%- if form.posted_successfully? -%}
           <div style="background:var(--color-bg);border:1px solid var(--color-accent);padding:1rem;border-radius:6px;margin-bottom:1.25rem;">
             <strong style="color:var(--color-accent);">Request received</strong>
             <p style="margin:0.35rem 0 0;font-size:0.9rem;">
-              We have logged your request details. Our support team will verify eligibility in Shopify and update you via email.
+              We have received your request details and will email you with the next steps shortly.
             </p>
           </div>
         {%- endif -%}
 
+        {{ form.errors | default_errors }}
+
         <div style="display:grid;gap:1rem;">
           <input type="hidden" name="contact[tags]" value="order-request">
+
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
             <div>
-              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Order Number</label>
-              <input type="text" name="contact[order_number]" class="field-input" data-prefill="order" placeholder="#1001" required>
+              <label for="ReqOrderNumber" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Order Number</label>
+              <input id="ReqOrderNumber" type="text" name="contact[order_number]" class="field-input" data-prefill="order" placeholder="#1001" required>
             </div>
             <div>
-              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Request Type</label>
-              <select name="contact[request_type]" class="field-select" required>
+              <label for="ReqType" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Request Type</label>
+              <select id="ReqType" name="contact[request_type]" class="field-select" required>
                 <option value="Return">Return</option>
                 <option value="Exchange">Exchange</option>
                 <option value="Cancellation">Cancellation</option>
@@ -38,35 +37,31 @@
             </div>
           </div>
 
-          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;">
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
             <div>
-              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Product Name</label>
-              <input type="text" name="contact[product_name]" class="field-input" data-prefill="product" required>
+              <label for="ReqProductName" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Product Name</label>
+              <input id="ReqProductName" type="text" name="contact[product_name]" class="field-input" data-prefill="product" required>
             </div>
             <div>
-              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Product ID (auto-filled)</label>
-              <input type="text" name="contact[product_id]" class="field-input" data-prefill="product_id">
-            </div>
-            <div>
-              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Quantity</label>
-              <input type="number" name="contact[quantity]" min="1" value="1" class="field-input" data-prefill="qty">
+              <label for="ReqQty" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Quantity</label>
+              <input id="ReqQty" type="number" name="contact[quantity]" min="1" value="1" class="field-input" data-prefill="qty">
             </div>
           </div>
 
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem;">
             <div>
-              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Customer Name</label>
-              <input type="text" name="contact[name]" class="field-input" data-prefill="name" required>
+              <label for="ReqCustomerName" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Your Name</label>
+              <input id="ReqCustomerName" type="text" name="contact[name]" class="field-input" data-prefill="name" required>
             </div>
             <div>
-              <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Email</label>
-              <input type="email" name="contact[email]" class="field-input" data-prefill="email" required>
+              <label for="ReqEmail" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Email Address</label>
+              <input id="ReqEmail" type="email" name="contact[email]" class="field-input" data-prefill="email" required>
             </div>
           </div>
 
           <div>
-            <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Reason for Request</label>
-            <select name="contact[reason]" class="field-select" required>
+            <label for="ReqReason" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Reason for Request</label>
+            <select id="ReqReason" name="contact[reason]" class="field-select" required>
               <option value="Damaged on arrival">Damaged on arrival</option>
               <option value="Wrong item received">Wrong item received</option>
               <option value="Missing item or part">Missing item or part</option>
@@ -76,17 +71,15 @@
           </div>
 
           <div>
-            <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Additional Details (optional)</label>
-            <textarea name="contact[body]" rows="4" class="field-textarea" placeholder="Describe the issue briefly."></textarea>
+            <label for="ReqDetails" style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Additional Details (optional)</label>
+            <textarea id="ReqDetails" name="contact[body]" rows="4" class="field-textarea" placeholder="Tell us a bit more so we can help faster."></textarea>
           </div>
 
-          <div>
-            <label style="display:block;font-size:0.86rem;font-weight:600;margin-bottom:0.35rem;">Supporting Photo (Optional)</label>
-            <input type="file" accept="image/*" class="field-input" style="padding:0.55rem;" disabled>
-            <p style="font-size:0.76rem;color:var(--color-text-muted);margin:0.3rem 0 0;">
-              Direct photo upload activates once a secure returns app (e.g., AfterShip Returns or ReturnGO) is connected. For now, you can reply to our confirmation email with photos.
-            </p>
-          </div>
+          <p style="font-size:0.82rem;color:var(--color-text-muted);margin:0;background:var(--color-bg);padding:0.75rem 0.95rem;border-radius:6px;border:1px solid var(--color-border);">
+            <strong>Need to share a photo?</strong> Just reply to our confirmation email (or write directly to
+            <a href="mailto:{{ settings.contact_email }}" style="text-decoration:underline;">{{ settings.contact_email }}</a>)
+            with your order number and photos attached.
+          </p>
 
           <button type="submit" class="btn btn--primary" style="justify-self:start;">Submit Request</button>
         </div>

@@ -100,12 +100,28 @@
       </form>
     {%- endif -%}
 
-    {%- if settings.cart_upsell_collection != blank and settings.cart_upsell_collection.products.size > 0 -%}
+    {%- liquid
+      assign upsell_col = settings.cart_upsell_collection
+      if upsell_col == blank or upsell_col.products.size == 0
+        assign upsell_col = collections.all
+      endif
+      assign shown_upsells = 0
+    -%}
+    {%- if upsell_col != blank and upsell_col.products.size > 0 -%}
       <div style="margin-top:4rem;">
         <h2 style="margin-bottom:1.5rem;">{{ 'cart.general.recommended' | t }}</h2>
         <div class="grid grid--4">
-          {%- for p in settings.cart_upsell_collection.products limit: 4 -%}
-            {% render 'product-card', product: p %}
+          {%- for p in upsell_col.products -%}
+            {%- if p.available and shown_upsells < 4 -%}
+              {%- assign in_cart = false -%}
+              {%- for item in cart.items -%}
+                {%- if item.product_id == p.id -%}{% assign in_cart = true %}{%- endif -%}
+              {%- endfor -%}
+              {%- unless in_cart -%}
+                {% render 'product-card', product: p %}
+                {%- assign shown_upsells = shown_upsells | plus: 1 -%}
+              {%- endunless -%}
+            {%- endif -%}
           {%- endfor -%}
         </div>
       </div>

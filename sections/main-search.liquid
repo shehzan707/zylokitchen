@@ -1,27 +1,70 @@
 <section class="section-spacing">
   <div class="container">
     <h1 style="margin-bottom:1.25rem;">Search Results</h1>
-    <form action="{{ routes.search_url }}" method="get" class="search-form" style="max-width:600px;margin-bottom:2rem;">
-      <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'general.search.placeholder' | t }}">
+    <form action="{{ routes.search_url }}" method="get" class="search-form" style="max-width:640px;margin:0 0 2rem;">
+      <span class="search-form__icon" aria-hidden="true">{% render 'icons', name: 'search' %}</span>
+      <input type="search" name="q" value="{{ search.terms | escape }}" placeholder="{{ 'general.search.placeholder' | t }}" aria-label="Search products">
       <input type="hidden" name="type" value="product">
       <button type="submit" class="btn btn--primary btn--sm">Search</button>
     </form>
 
     {%- if search.performed -%}
-      {%- if search.results_count == 0 -%}
-        <p style="color:var(--color-text-muted);">{{ 'general.search.no_results' | t: terms: search.terms }}</p>
-      {%- else -%}
-        <p style="color:var(--color-text-muted);margin-bottom:1.5rem;">
-          {{ 'general.search.results_count' | t: count: search.results_count }}
-        </p>
-        <div class="grid grid--4">
-          {%- for item in search.results -%}
-            {%- if item.object_type == 'product' -%}
-              {% render 'product-card', product: item %}
-            {%- endif -%}
-          {%- endfor -%}
-        </div>
-      {%- endif -%}
+      {% paginate search.results by 12 %}
+        {%- if search.results_count == 0 -%}
+          <div class="card-box" style="margin-bottom:2.5rem;">
+            <p style="font-size:1rem;margin-bottom:0.85rem;">
+              {{ 'general.search.no_results' | t: terms: search.terms }}
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:0.75rem;">
+              <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary btn--sm">Browse All Products</a>
+              {%- if pages['contact'] != blank -%}
+                <a href="{{ pages['contact'].url }}" class="btn btn--secondary btn--sm">Contact Support</a>
+              {%- endif -%}
+              {%- if pages['faqs'] != blank -%}
+                <a href="{{ pages['faqs'].url }}" class="btn btn--subtle btn--sm">View FAQs</a>
+              {%- endif -%}
+            </div>
+          </div>
+
+          {%- if collections.all.products.size > 0 -%}
+            <h2 style="margin-bottom:1.25rem;">Popular Essentials</h2>
+            <div class="grid grid--4">
+              {%- for p in collections.all.products limit: 4 -%}
+                {% render 'product-card', product: p %}
+              {%- endfor -%}
+            </div>
+          {%- endif -%}
+        {%- else -%}
+          <p style="color:var(--color-text-muted);margin-bottom:1.5rem;">
+            {{ 'general.search.results_count' | t: count: search.results_count }}
+          </p>
+          <div class="grid grid--4">
+            {%- for item in search.results -%}
+              {%- if item.object_type == 'product' -%}
+                {% render 'product-card', product: item %}
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+
+          {%- if paginate.pages > 1 -%}
+            <nav aria-label="Search pagination" style="display:flex;justify-content:center;gap:0.5rem;margin-top:2.5rem;flex-wrap:wrap;">
+              {%- if paginate.previous -%}
+                <a href="{{ paginate.previous.url }}" class="btn btn--secondary btn--sm">&larr; Previous</a>
+              {%- endif -%}
+              {%- for part in paginate.parts -%}
+                {%- if part.is_link -%}
+                  <a href="{{ part.url }}" class="btn btn--subtle btn--sm">{{ part.title }}</a>
+                {%- else -%}
+                  <span class="btn btn--primary btn--sm">{{ part.title }}</span>
+                {%- endif -%}
+              {%- endfor -%}
+              {%- if paginate.next -%}
+                <a href="{{ paginate.next.url }}" class="btn btn--secondary btn--sm">Next &rarr;</a>
+              {%- endif -%}
+            </nav>
+          {%- endif -%}
+        {%- endif -%}
+      {% endpaginate %}
     {%- endif -%}
   </div>
 </section>

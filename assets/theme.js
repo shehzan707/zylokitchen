@@ -14,6 +14,14 @@
   }
   window.ZyloToast = toast;
 
+  var lastTriggerEl = null;
+
+  function getFocusable(container) {
+    return Array.prototype.slice.call(
+      container.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')
+    ).filter(function (el) { return el.offsetParent !== null; });
+  }
+
   function closeOverlays() {
     document.querySelectorAll('.drawer.is-open, .search-modal.is-open, .lightbox.is-open').forEach(function (el) {
       el.classList.remove('is-open');
@@ -25,12 +33,18 @@
       overlay.setAttribute('aria-hidden', 'true');
     }
     document.body.style.overflow = '';
+    if (lastTriggerEl && typeof lastTriggerEl.focus === 'function') {
+      lastTriggerEl.focus();
+      lastTriggerEl = null;
+    }
   }
 
-  function openDrawer(id) {
+  function openDrawer(id, triggerEl) {
     var drawer = document.getElementById(id);
     if (!drawer) return;
+    lastTriggerEl = triggerEl || document.activeElement;
     closeOverlays();
+    lastTriggerEl = triggerEl || lastTriggerEl;
     var overlay = document.getElementById('DrawerOverlay');
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden', 'false');
@@ -39,6 +53,8 @@
       overlay.setAttribute('aria-hidden', 'false');
     }
     document.body.style.overflow = 'hidden';
+    var focusable = getFocusable(drawer);
+    if (focusable.length) setTimeout(function () { focusable[0].focus(); }, 60);
   }
 
   window.ZyloOverlays = { openDrawer: openDrawer, closeAll: closeOverlays };
@@ -47,7 +63,7 @@
     var openBtn = e.target.closest('[data-open-drawer]');
     if (openBtn) {
       e.preventDefault();
-      openDrawer(openBtn.getAttribute('data-open-drawer'));
+      openDrawer(openBtn.getAttribute('data-open-drawer'), openBtn);
       return;
     }
 
@@ -62,7 +78,9 @@
       e.preventDefault();
       var modal = document.getElementById('SearchModal');
       if (modal) {
+        lastTriggerEl = openSearch;
         closeOverlays();
+        lastTriggerEl = openSearch;
         var overlay = document.getElementById('DrawerOverlay');
         modal.classList.add('is-open');
         modal.setAttribute('aria-hidden', 'false');
@@ -106,9 +124,7 @@
     if (tierBtn) {
       var qty = Number(tierBtn.getAttribute('data-bulk-qty'));
       var qtyInput = document.getElementById('ProductQtyInput');
-      if (qtyInput && qty > 0) {
-        qtyInput.value = String(qty);
-      }
+      if (qtyInput && qty > 0) qtyInput.value = String(qty);
       document.querySelectorAll('[data-bulk-qty]').forEach(function (b) {
         b.classList.toggle('is-active', b === tierBtn);
       });
@@ -121,15 +137,95 @@
       var lb = document.getElementById('ProductLightbox');
       var lbImg = document.getElementById('ProductLightboxImg');
       if (lb && lbImg) {
+        lastTriggerEl = zoomTrigger;
         lbImg.src = zoomTrigger.getAttribute('data-zoom-src');
         lb.classList.add('is-open');
+        lb.setAttribute('aria-hidden', 'false');
+        var closeLb = lb.querySelector('.lightbox__close');
+        if (closeLb) closeLb.focus();
       }
-      return;
     }
   });
 
+  /* Focus trap & Escape-to-close */
   document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeOverlays();
+    if (e.key === 'Escape') {
+      closeOverlays();
+      return;
+    }
+    if (e.key === 'Tab') {
+      var active = document.querySelector('.drawer.is-open, .search-modal.is-open, .lightbox.is-open');
+      if (!active) return;
+      var focusable = getFocusable(active);
+      if (!focusable.length) return;
+      var first = focusable[0];
+      var last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  /* PDP Variant Change Sync */
+  function formatINR(paise) {
+    var num = (Number(paise) || 0) / 100;
+    var hasPaise = Math.round(num * 100) % 100 !== 0;
+    return '₹' + num.toLocaleString('en-IN', {
+      minimumFractionDigits: hasPaise ? 2 : 0,
+      maximumFractionDigits: hasPaise ? 2 : 0
+    });
+  }
+
+  document.addEventListener('change', function (e) {
+    var sel = e.target.closest('[data-variant-select]');
+    if (!sel || !Array.isArray(window.ZyloProductVariants)) return;
+    var variantId = Number(sel.value);
+    var v = window.ZyloProductVariants.find(function (item) { return item.id === variantId; });
+    if (!v) return;
+
+    var hiddenId = document.getElementById('SelectedVariantId');
+    if (hiddenId) hiddenId.value = String(v.id);
+
+    var priceWrap = document.getElementById('PdpPriceWrap');
+    if (priceWrap) {
+      var onSale = v.compare_at_price && v.compare_at_price > v.price;
+      var savings = onSale ? v.compare_at_price - v.price : 0;
+      var pct = onSale ? Math.round((savings * 100) / v.compare_at_price) : 0;
+      priceWrap.innerHTML =
+        '<div class="price price--lg">' +
+          '<span class="price__current">' + formatINR(v.price) + '</span>' +
+          (onSale ? '<span class="price__compare" data-promo-compare>' + formatINR(v.compare_at_price) + '</span>' : '') +
+          (onSale ? '<span class="price__savings" data-promo-badge>Save ' + formatINR(savings) + ' (' + pct + '% OFF)</span>' : '') +
+        '</div>';
+    }
+
+    var soldBadge = document.getElementById('PdpSoldOutBadge');
+    var addBtn = document.getElementById('PdpAddBtn');
+    var buyNowBtn = document.getElementById('PdpBuyNowBtn');
+    var bisBox = document.getElementById('BackInStockBox');
+    var stickyBar = document.getElementById('StickyAtcBar');
+    var stickyPrice = document.getElementById('StickyAtcPrice');
+    var stickyBtn = document.getElementById('StickyAtcBtn');
+
+    if (soldBadge) soldBadge.style.display = v.available ? 'none' : 'inline-flex';
+    if (addBtn) {
+      addBtn.disabled = !v.available;
+      addBtn.textContent = v.available ? window.ZyloTheme.strings.addToCart : window.ZyloTheme.strings.soldOut;
+    }
+    if (buyNowBtn) buyNowBtn.style.display = v.available ? '' : 'none';
+    if (bisBox) bisBox.style.display = v.available ? 'none' : 'block';
+    if (stickyBar) stickyBar.style.display = v.available ? '' : 'none';
+    if (stickyPrice) stickyPrice.textContent = formatINR(v.price);
+    if (stickyBtn) stickyBtn.setAttribute('data-variant-id', String(v.id));
+
+    if (v.media_id) {
+      var targetThumb = document.querySelector('[data-media-target="' + v.media_id + '"]');
+      if (targetThumb) targetThumb.click();
+    }
   });
 
   /* Predictive Search */

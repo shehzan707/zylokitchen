@@ -1,41 +1,34 @@
-{%- assign featured_col = section.settings.collection -%}
-<section class="section-spacing{% if section.settings.alt_surface %} surface-alt{% endif %}">
-  <div class="container">
-    <div class="section-header section-header--row">
-      <div>
-        {%- if section.settings.eyebrow != blank -%}
-          <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+{%- liquid
+  assign featured_col = section.settings.collection
+  if featured_col == blank or featured_col.products.size == 0
+    assign featured_col = collections.all
+  endif
+-%}
+{%- if featured_col != blank and featured_col.products.size > 0 -%}
+  <section class="section-spacing{% if section.settings.alt_surface %} surface-alt{% endif %}">
+    <div class="container">
+      <div class="section-header section-header--row">
+        <div>
+          {%- if section.settings.eyebrow != blank -%}
+            <p class="eyebrow">{{ section.settings.eyebrow }}</p>
+          {%- endif -%}
+          <h2 style="margin-bottom:0;">{{ section.settings.heading }}</h2>
+        </div>
+        {%- if section.settings.show_view_all -%}
+          <a href="{{ featured_col.url }}" class="text-link">
+            {{ section.settings.view_all_label }} &rarr;
+          </a>
         {%- endif -%}
-        <h2 style="margin-bottom:0;">{{ section.settings.heading }}</h2>
       </div>
-      {%- if section.settings.show_view_all -%}
-        <a href="{% if featured_col != blank %}{{ featured_col.url }}{% else %}{{ routes.all_products_collection_url }}{% endif %}" class="text-link">
-          {{ section.settings.view_all_label }} &rarr;
-        </a>
-      {%- endif -%}
-    </div>
 
-    <div class="grid grid--4">
-      {%- if featured_col != blank and featured_col.products.size > 0 -%}
+      <div class="grid grid--4">
         {%- for product in featured_col.products limit: section.settings.products_to_show -%}
           {% render 'product-card', product: product %}
         {%- endfor -%}
-      {%- else -%}
-        {%- for i in (1..4) -%}
-          <div class="product-card">
-            <div class="product-card__media" style="display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);font-size:0.8rem;padding:1rem;text-align:center;">
-              Select a Shopify collection in Theme Editor
-            </div>
-            <div class="product-card__body">
-              <p class="product-card__title">Product Slot {{ i }}</p>
-              <span style="font-size:0.82rem;color:var(--color-text-muted);">Live price loaded from Shopify</span>
-            </div>
-          </div>
-        {%- endfor -%}
-      {%- endif -%}
+      </div>
     </div>
-  </div>
-</section>
+  </section>
+{%- endif -%}
 
 {% schema %}
 {
@@ -56,7 +49,7 @@
     {
       "type": "collection",
       "id": "collection",
-      "label": "Collection"
+      "label": "Collection (defaults to All Products if empty)"
     },
     {
       "type": "range",
@@ -65,7 +58,7 @@
       "max": 12,
       "step": 1,
       "label": "Products to show",
-      "default": 4
+      "default": 8
     },
     {
       "type": "checkbox",
@@ -76,20 +69,18 @@
     {
       "type": "checkbox",
       "id": "show_view_all",
-      "label": "Show 'View all' link",
+      "label": "Show 'Shop All' link",
       "default": true
     },
     {
       "type": "text",
       "id": "view_all_label",
-      "label": "View all label",
-      "default": "View all"
+      "label": "Link label",
+      "default": "Shop All"
     }
   ],
   "presets": [
-    {
-      "name": "Featured Collection"
-    }
+    { "name": "Featured Collection" }
   ]
 }
 {% endschema %}

@@ -9,6 +9,16 @@
   elsif request.page_type == 'article'
     assign og_type = 'article'
   endif
+
+  assign og_image_url = ''
+  if page_image
+    assign raw_img = page_image | image_url: width: 1200
+    if raw_img contains '://'
+      assign og_image_url = raw_img
+    else
+      assign og_image_url = raw_img | prepend: 'https:'
+    endif
+  endif
 -%}
 
 <meta property="og:site_name" content="{{ shop.name }}">
@@ -17,11 +27,12 @@
 <meta property="og:type" content="{{ og_type }}">
 <meta property="og:description" content="{{ og_description | escape }}">
 
-{%- if page_image -%}
-  <meta property="og:image" content="http:{{ page_image | image_url }}">
-  <meta property="og:image:secure_url" content="https:{{ page_image | image_url }}">
+{%- if og_image_url != blank -%}
+  <meta property="og:image" content="{{ og_image_url }}">
+  <meta property="og:image:secure_url" content="{{ og_image_url }}">
   <meta property="og:image:width" content="{{ page_image.width }}">
   <meta property="og:image:height" content="{{ page_image.height }}">
+  <meta name="twitter:image" content="{{ og_image_url }}">
 {%- endif -%}
 
 <meta name="twitter:card" content="summary_large_image">
@@ -29,14 +40,25 @@
 <meta name="twitter:description" content="{{ og_description | escape }}">
 
 {%- if request.page_type == 'product' -%}
+  {%- liquid
+    assign prod_img_url = ''
+    if product.featured_media
+      assign raw_pimg = product.featured_media | image_url: width: 1200
+      if raw_pimg contains '://'
+        assign prod_img_url = raw_pimg
+      else
+        assign prod_img_url = raw_pimg | prepend: 'https:'
+      endif
+    endif
+  -%}
   <script type="application/ld+json">
     {
       "@context": "https://schema.org/",
       "@type": "Product",
       "name": {{ product.title | json }},
       "url": {{ shop.url | append: product.url | json }},
-      {%- if product.featured_media -%}
-        "image": [{{ product.featured_media | image_url: width: 1200 | prepend: "https:" | json }}],
+      {%- if prod_img_url != blank -%}
+        "image": [{{ prod_img_url | json }}],
       {%- endif -%}
       "description": {{ product.description | strip_html | truncate: 500 | json }},
       "brand": {

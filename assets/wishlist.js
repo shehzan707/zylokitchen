@@ -18,13 +18,17 @@
     try {
       localStorage.setItem(key, JSON.stringify(list));
     } catch (e) {
-      /* ignore storage quota errors */
+      /* ignore quota errors */
     }
   }
 
   function formatINR(paise) {
-    var rupees = Math.round((Number(paise) || 0) / 100);
-    return '₹' + rupees.toLocaleString('en-IN');
+    var num = (Number(paise) || 0) / 100;
+    var hasPaise = Math.round(num * 100) % 100 !== 0;
+    return '₹' + num.toLocaleString('en-IN', {
+      minimumFractionDigits: hasPaise ? 2 : 0,
+      maximumFractionDigits: hasPaise ? 2 : 0
+    });
   }
 
   function getWishlist() {
@@ -32,9 +36,7 @@
   }
 
   function isWishlisted(handle) {
-    return getWishlist().some(function (item) {
-      return item.handle === handle;
-    });
+    return getWishlist().some(function (item) { return item.handle === handle; });
   }
 
   function toggleWishlist(item) {
@@ -64,13 +66,17 @@
     }
 
     container.innerHTML = list.map(function (item) {
+      var stockHtml = item.available === false
+        ? '<span class="badge badge--sold-out" style="margin-top:0.25rem;">Out of stock</span>'
+        : '';
       return (
         '<div class="cart-item">' +
           '<a href="' + item.url + '"><img class="cart-item__img" src="' + (item.image || '') + '" alt="' + (item.title || '') + '" loading="lazy"></a>' +
           '<div>' +
             '<a href="' + item.url + '" style="font-weight:600;display:block;margin-bottom:4px;">' + item.title + '</a>' +
             (item.price ? '<div style="font-size:0.9rem;color:var(--color-primary);font-weight:600;">' + formatINR(item.price) + '</div>' : '') +
-            '<div style="display:flex;gap:0.75rem;margin-top:0.5rem;">' +
+            stockHtml +
+            '<div style="display:flex;gap:0.85rem;margin-top:0.5rem;">' +
               '<a class="text-link" href="' + item.url + '">View product</a>' +
               '<button type="button" class="text-link" style="background:none;border:0;cursor:pointer;color:var(--color-text-muted);" data-wishlist-remove="' + item.handle + '">Remove</button>' +
             '</div>' +
@@ -96,6 +102,31 @@
 
     renderWishlistInto(document.getElementById('WishlistDrawerBody'));
     document.querySelectorAll('[data-wishlist-grid]').forEach(renderWishlistInto);
+  }
+
+  function refreshWishlistPrices() {
+    var list = getWishlist();
+    if (!list.length) return;
+    Promise.all(list.map(function (item) {
+      return fetch('/products/' + encodeURIComponent(item.handle) + '.js', { headers: { Accept: 'application/json' } })
+        .then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (p) {
+          if (!p) return item;
+          var v = p.variants && p.variants[0];
+          return {
+            handle: item.handle,
+            title: p.title || item.title,
+            url: p.url || item.url,
+            image: (p.featured_image || item.image),
+            price: v ? v.price : p.price,
+            available: Boolean(p.available)
+          };
+        })
+        .catch(function () { return item; });
+    })).then(function (updated) {
+      writeList(WISHLIST_KEY, updated);
+      syncWishlistUI();
+    });
   }
 
   function recordRecentlyViewed(item) {
@@ -139,7 +170,8 @@
         title: toggle.getAttribute('data-product-title'),
         url: toggle.getAttribute('data-product-url'),
         image: toggle.getAttribute('data-product-image'),
-        price: Number(toggle.getAttribute('data-product-price') || 0)
+        price: Number(toggle.getAttribute('data-product-price') || 0),
+        available: true
       });
       return;
     }
@@ -156,10 +188,11 @@
   document.addEventListener('DOMContentLoaded', function () {
     syncWishlistUI();
     renderRecentlyViewed();
+    refreshWishlistPrices();
     if (window.ZyloCurrentProduct) {
       recordRecentlyViewed(window.ZyloCurrentProduct);
     }
   });
 
-  window.ZyloWishlist = { sync: syncWishlistUI, get: getWishlist };
+  window.ZyloWishlist = { sync: syncWishlistUI, get: getWishlist, refresh: refreshWishlistPrices };
 })();
