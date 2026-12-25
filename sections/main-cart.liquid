@@ -106,27 +106,30 @@
             {%- endfor -%}
           </div>
 
-          <aside class="card-box full-cart-summary">
+          <aside class="card-box full-cart-summary full-cart-summary--sticky-mobile" aria-label="Order summary">
             <div
               id="FullCartSavingsWrap"
-              style="display:{% if cart.total_discount > 0 %}flex{% else %}none{% endif %};justify-content:space-between;color:var(--color-accent);margin-bottom:0.5rem;"
+              class="cart-summary-row cart-summary-row--discount"
+              style="display:{% if cart.total_discount > 0 %}flex{% else %}none{% endif %};"
             >
               <span>{{ 'cart.general.savings' | t }}</span>
               <strong id="FullCartSavings">−{{ cart.total_discount | money }}</strong>
             </div>
-            <div style="display:flex;justify-content:space-between;font-size:1.15rem;margin-bottom:0.4rem;">
+            <div class="cart-summary-row cart-summary-row--subtotal">
               <span>{{ 'cart.general.subtotal' | t }}</span>
               <strong id="FullCartSubtotal">{{ cart.total_price | money }}</strong>
             </div>
-            <p style="font-size:0.82rem;color:var(--color-text-muted);margin-bottom:1.15rem;">
+            <p class="cart-summary-note">
               {{ 'cart.general.shipping_note' | t }}
             </p>
-            <div style="display:grid;gap:0.65rem;">
-              <button type="submit" name="checkout" class="btn btn--primary btn--full">{{ 'cart.general.checkout' | t }}</button>
+            <div class="cart-footer-actions">
+              <button type="submit" name="checkout" class="btn btn--checkout btn--full" data-checkout-btn>
+                {{ 'cart.general.checkout' | t }}
+              </button>
               <noscript>
                 <button type="submit" name="update" class="btn btn--secondary btn--full btn--sm">Update Cart</button>
               </noscript>
-              <a href="{{ routes.all_products_collection_url }}" class="text-link" style="justify-content:center;margin-top:0.25rem;">
+              <a href="{{ routes.all_products_collection_url }}" class="text-link link-btn-sub" style="justify-content:center;">
                 {{ 'cart.general.continue_shopping' | t }}
               </a>
             </div>

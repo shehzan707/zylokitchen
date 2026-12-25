@@ -11,14 +11,16 @@
   endif
 -%}
 
-<article class="product-card{% unless product.available %} product-card--sold-out{% endunless %}">
+<article
+  class="product-card{% unless product.available %} product-card--sold-out{% endunless %}"
+  data-product-card
+  data-product-available="{{ product.available | json }}"
+>
   <div class="product-card__media">
     <div class="product-card__badges">
-      {%- unless product.available -%}
-        <span class="badge badge--sold-out">{{ 'products.product.sold_out' | t }}</span>
-      {%- elsif has_discount -%}
+      {%- if product.available and has_discount -%}
         <span class="badge badge--sale" data-promo-badge>{{ discount_pct }}% {{ 'products.product.off' | t }}</span>
-      {%- endunless -%}
+      {%- endif -%}
     </div>
 
     <button
@@ -39,14 +41,20 @@
       {% render 'icons', name: 'heart' %}
     </button>
 
-    <a href="{{ product.url }}" aria-label="{{ product.title | escape }}">
+    <a href="{{ product.url }}" class="product-card__media-link" aria-label="{{ product.title | escape }}">
       {%- if product.featured_image -%}
         {{ product.featured_image | image_url: width: 700 | image_tag: loading: 'lazy', widths: '320, 480, 700', alt: product.featured_image.alt | default: product.title }}
       {%- else -%}
-        <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);font-size:0.85rem;">
+        <div class="product-card__no-image">
           {{ product.title }}
         </div>
       {%- endif -%}
+
+      {%- unless product.available -%}
+        <span class="product-card__oos-banner" role="status">
+          {{ 'products.product.sold_out' | t }}
+        </span>
+      {%- endunless -%}
     </a>
   </div>
 
@@ -55,26 +63,88 @@
       <a href="{{ product.url }}">{{ product.title }}</a>
     </h3>
 
-    {% render 'price', product: product, show_savings: false, large: false %}
+    <div data-card-price>
+      {% render 'price', product: product, show_savings: false, large: false %}
+    </div>
 
     <div class="product-card__actions">
       {%- if product.available -%}
         {%- if product.has_only_default_variant -%}
-          <button
-            type="button"
-            class="btn btn--primary btn--sm btn--full"
-            data-quick-add
-            data-variant-id="{{ current_variant.id }}"
-          >
-            {{ 'products.product.quick_add' | t }}
-          </button>
+          <div class="product-card__btn-pair">
+            <button
+              type="button"
+              class="btn btn--secondary btn--sm btn--full product-card__atc"
+              data-quick-add
+              data-variant-id="{{ current_variant.id }}"
+              aria-label="Add {{ product.title | escape }} to cart"
+            >
+              {{ 'products.product.add_to_cart' | t }}
+            </button>
+            <button
+              type="button"
+              class="btn btn--primary btn--sm btn--full product-card__buy"
+              data-buy-now-card
+              data-variant-id="{{ current_variant.id }}"
+              aria-label="Buy {{ product.title | escape }} now"
+            >
+              {{ 'products.product.buy_now' | t }}
+            </button>
+          </div>
         {%- else -%}
-          <a href="{{ product.url }}" class="btn btn--secondary btn--sm btn--full">View options</a>
+          <div class="product-card__option-group">
+            <label for="CardVariant-{{ section.id }}-{{ product.id }}" class="visually-hidden">
+              Select option for {{ product.title | escape }}
+            </label>
+            <select
+              id="CardVariant-{{ section.id }}-{{ product.id }}"
+              class="field-select product-card__select"
+              data-card-variant-select
+              aria-label="Select option for {{ product.title | escape }}"
+            >
+              <option value="" selected disabled>Select option...</option>
+              {%- for variant in product.variants -%}
+                <option
+                  value="{{ variant.id }}"
+                  data-available="{{ variant.available | json }}"
+                  data-price="{{ variant.price }}"
+                  data-compare-price="{{ variant.compare_at_price | default: 0 }}"
+                >
+                  {{ variant.title }} &mdash; {{ variant.price | money }}{% unless variant.available %} ({{ 'products.product.sold_out' | t }}){% endunless %}
+                </option>
+              {%- endfor -%}
+            </select>
+            <span class="product-card__option-status" data-card-option-status aria-live="polite"></span>
+            <div class="product-card__btn-pair">
+              <button
+                type="button"
+                class="btn btn--secondary btn--sm btn--full product-card__atc"
+                data-quick-add
+                data-variant-id=""
+                disabled
+                aria-label="Add {{ product.title | escape }} to cart"
+              >
+                {{ 'products.product.add_to_cart' | t }}
+              </button>
+              <button
+                type="button"
+                class="btn btn--primary btn--sm btn--full product-card__buy"
+                data-buy-now-card
+                data-variant-id=""
+                disabled
+                aria-label="Buy {{ product.title | escape }} now"
+              >
+                {{ 'products.product.buy_now' | t }}
+              </button>
+            </div>
+          </div>
         {%- endif -%}
       {%- else -%}
-        <button type="button" class="btn btn--subtle btn--sm btn--full" disabled>
-          {{ 'products.product.sold_out' | t }}
-        </button>
+        <div class="product-card__oos-actions">
+          <button type="button" class="btn btn--subtle btn--sm btn--full" disabled>
+            {{ 'products.product.sold_out' | t }}
+          </button>
+          <a href="{{ product.url }}" class="text-link product-card__details-link">View details &amp; alerts</a>
+        </div>
       {%- endif -%}
     </div>
   </div>

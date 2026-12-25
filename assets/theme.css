@@ -2502,5 +2502,237 @@ html.scroll-locked body {
   z-index: 1100;
 }
 
+/* ===================================================
+   Mobile-First Storefront Upgrade (OOS, Cards, Cart)
+   =================================================== */
+
+/* Visible keyboard focus across interactive controls */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* Out-of-stock semi-transparent banner over product image */
+.product-card__media-link {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.product-card__no-image {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+  padding: 0.75rem;
+  text-align: center;
+}
+
+.product-card__oos-banner {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0.5rem 0.65rem;
+  background-color: rgba(42, 26, 23, 0.76);
+  color: #FCF7EE;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+  line-height: 1.25;
+  z-index: 3;
+}
+
+.product-card--sold-out .product-card__media img {
+  opacity: 0.72;
+  filter: grayscale(18%);
+}
+
+/* Product card Add to Cart + Buy Now buttons */
+.product-card__btn-pair {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.45rem;
+}
+
+@media (min-width: 1120px) {
+  .product-card__btn-pair {
+    grid-template-columns: 1fr 1fr;
+    gap: 0.45rem;
+  }
+}
+
+.product-card__atc,
+.product-card__buy {
+  min-height: 42px;
+  padding: 0.55rem 0.65rem;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+
+.product-card__option-group {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.product-card__select {
+  min-height: 42px;
+  padding: 0.45rem 0.65rem;
+  font-size: 0.82rem;
+  background-color: #FCF7EE;
+}
+
+.product-card__option-status {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--color-danger);
+  min-height: 0;
+}
+
+.product-card__option-status:empty {
+  display: none;
+}
+
+.product-card__oos-actions {
+  display: grid;
+  gap: 0.4rem;
+  text-align: center;
+}
+
+.product-card__details-link {
+  justify-content: center;
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+}
+
+/* Dominant Checkout CTA & Cart Summary Hierarchy */
+.btn--checkout {
+  background-color: #3D1E0F;
+  color: #FCF7EE;
+  min-height: 52px;
+  padding: 0.9rem 1.5rem;
+  font-size: 0.98rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 4px 14px rgba(61, 30, 15, 0.18);
+}
+
+.btn--checkout:hover:not(:disabled) {
+  background-color: #2A140A;
+  color: #FCF7EE;
+}
+
+.cart-summary-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.cart-summary-row--discount {
+  font-size: 0.88rem;
+  color: var(--color-accent);
+  margin-bottom: 0.4rem;
+}
+
+.cart-summary-row--subtotal {
+  font-size: 1.12rem;
+  color: var(--color-primary);
+  margin-bottom: 0.3rem;
+}
+
+.cart-summary-note {
+  font-size: 0.78rem;
+  color: var(--color-text-muted);
+  margin: 0 0 1rem;
+  line-height: 1.45;
+}
+
+.cart-footer-actions {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.cart-footer-secondary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.link-btn-sub {
+  background: none;
+  border: 0;
+  padding: 0.25rem 0;
+  cursor: pointer;
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--color-text-muted);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.link-btn-sub:hover {
+  color: var(--color-primary);
+}
+
+.cart-empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.cart-empty-state p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.drawer__footer {
+  padding-bottom: calc(1.15rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* Mobile sticky order summary on full /cart page */
+@media (max-width: 959px) {
+  .full-cart-summary--sticky-mobile {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    background-color: #F3E6CE;
+    border-top: 2px solid #D9C3A0;
+    box-shadow: 0 -6px 24px rgba(42, 26, 23, 0.12);
+    padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom, 0px));
+    margin: 0 -1rem;
+    border-radius: 12px 12px 0 0;
+  }
+
+  .full-cart-items {
+    padding-bottom: 1rem;
+  }
+}
+
+/* Narrow 320px safeguard */
+@media (max-width: 360px) {
+  .product-card__atc,
+  .product-card__buy {
+    font-size: 0.76rem;
+    padding: 0.5rem 0.45rem;
+  }
+}
+
+
 
 
