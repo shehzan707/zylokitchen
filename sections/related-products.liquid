@@ -1,15 +1,35 @@
-<section class="section-spacing surface-alt">
+{%- liquid
+  assign rec_heading = section.settings.heading
+  assign rec_intent = 'related'
+  unless product.available
+    assign rec_heading = 'In-Stock Alternatives'
+    assign rec_intent = 'related'
+  endunless
+-%}
+
+<section
+  class="section-spacing surface-alt"
+  data-product-recommendations
+  data-product-id="{{ product.id }}"
+  data-limit="{{ section.settings.limit }}"
+  data-intent="{{ rec_intent }}"
+  data-product-available="{{ product.available | json }}"
+>
   <div class="container">
     <div class="section-header section-header--center">
-      <h2>{{ section.settings.heading }}</h2>
+      <p class="eyebrow">{% unless product.available %}Currently Unavailable{% else %}Curated For You{% endunless %}</p>
+      <h2>{{ rec_heading }}</h2>
     </div>
-    <div class="grid grid--4">
+
+    <div class="grid grid--4" data-recommendations-grid>
       {%- assign shown = 0 -%}
       {%- assign rec_col = product.collections.first | default: collections.all -%}
       {%- for item in rec_col.products -%}
         {%- if item.id != product.id and shown < section.settings.limit -%}
-          {% render 'product-card', product: item %}
-          {%- assign shown = shown | plus: 1 -%}
+          {%- if product.available or item.available -%}
+            {% render 'product-card', product: item %}
+            {%- assign shown = shown | plus: 1 -%}
+          {%- endif -%}
         {%- endif -%}
       {%- endfor -%}
     </div>
@@ -24,7 +44,7 @@
       "type": "text",
       "id": "heading",
       "label": "Heading",
-      "default": "You May Also Like"
+      "default": "Related & Complementary Products"
     },
     {
       "type": "range",

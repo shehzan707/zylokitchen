@@ -238,17 +238,22 @@
           </div>
         {% endform %}
 
-        <!-- Back-in-Stock Notify Me Form (shown when unavailable) -->
+        <!-- Restock Interest Request (honest until an automated restock app is connected) -->
         <div id="BackInStockBox" class="card-box" style="{% if current_variant.available %}display:none;{% endif %}padding:1rem;">
           <div style="font-weight:700;font-size:0.9rem;color:var(--color-primary);margin-bottom:0.25rem;">
-            Notify me when available
+            Request restock interest
           </div>
           <p style="font-size:0.82rem;color:var(--color-text-muted);margin:0 0 0.7rem;">
-            Enter your email and we will let you know when this item is back in stock.
+            This item is currently out of stock. Leave your email to let our team know you're interested in this exact option (this is not a marketing subscription; automated restock emails are not yet enabled).
           </p>
           {% form 'contact', id: 'BackInStockForm' %}
-            <input type="hidden" name="contact[tags]" value="back-in-stock">
-            <input type="hidden" name="contact[body]" value="Back-in-stock request for: {{ product.title | escape }} ({{ current_variant.title | escape }})">
+            <input type="hidden" name="contact[tags]" value="restock-interest">
+            <input
+              type="hidden"
+              id="BackInStockBody"
+              name="contact[body]"
+              value="Restock interest request — Product: {{ product.title | escape }} (ID: {{ product.id }}), Option: {{ current_variant.title | escape }} (Variant ID: {{ current_variant.id }})"
+            >
             <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
               <input
                 type="email"
@@ -256,14 +261,14 @@
                 class="field-input"
                 required
                 placeholder="your@email.com"
-                aria-label="Email for back-in-stock alert"
+                aria-label="Email for restock interest request"
                 style="flex:1;min-width:170px;"
               >
-              <button type="submit" class="btn btn--primary btn--sm">Notify me</button>
+              <button type="submit" class="btn btn--primary btn--sm">Send request</button>
             </div>
             {%- if form.posted_successfully? -%}
               <p style="color:var(--color-accent);font-size:0.82rem;margin:0.5rem 0 0;font-weight:600;">
-                Thank you! We've noted your request.
+                Thanks—we've recorded your interest for this option.
               </p>
             {%- endif -%}
           {% endform %}
@@ -354,22 +359,145 @@
               Free shipping on orders of ₹{{ settings.free_shipping_threshold | default: 1999 }} or more. Shipping charges for smaller orders are calculated at checkout.
             </div>
           </details>
+
+          <details>
+            <summary>Ask About This Item <span>+</span></summary>
+            <div class="accordion__content">
+              <p style="font-size:0.84rem;margin:0 0 0.75rem;">
+                Questions about sizing, materials, or care? Your product and selected option are attached automatically.
+              </p>
+              {% form 'contact', id: 'AskProductForm' %}
+                <input type="hidden" name="contact[tags]" value="product-question">
+                <input
+                  type="hidden"
+                  id="AskProductMeta"
+                  name="contact[product]"
+                  value="{{ product.title | escape }} — {{ current_variant.title | escape }} (Variant ID: {{ current_variant.id }})"
+                >
+                <div style="display:grid;gap:0.65rem;">
+                  <div>
+                    <label for="AskEmail" style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:0.25rem;">Your email</label>
+                    <input id="AskEmail" type="email" name="contact[email]" class="field-input" required placeholder="your@email.com">
+                  </div>
+                  <div>
+                    <label for="AskQuestion" style="display:block;font-size:0.8rem;font-weight:600;margin-bottom:0.25rem;">Your question</label>
+                    <textarea id="AskQuestion" name="contact[body]" rows="3" class="field-textarea" required placeholder="Ask anything about this item..."></textarea>
+                  </div>
+                  <button type="submit" class="btn btn--secondary btn--sm" style="justify-self:start;">Send question</button>
+                </div>
+                {%- if form.posted_successfully? -%}
+                  <p style="color:var(--color-accent);font-size:0.82rem;margin:0.55rem 0 0;font-weight:600;">
+                    Question sent! We typically respond within 24 business hours.
+                  </p>
+                {%- endif -%}
+              {% endform %}
+            </div>
+          </details>
         </div>
+
+        <!-- Wrap Dispenser Fit & Compatibility Checker (only shown when verified metafield limits exist) -->
+        {%- assign max_w = product.metafields.custom.max_roll_width_cm.value -%}
+        {%- assign max_d = product.metafields.custom.max_roll_diameter_cm.value -%}
+        {%- if max_w != blank or max_d != blank -%}
+          <div class="card-box fit-checker" data-fit-checker data-max-width="{{ max_w }}" data-max-diameter="{{ max_d }}">
+            <div style="font-weight:700;font-size:0.9rem;color:var(--color-primary);margin-bottom:0.25rem;">
+              Fit &amp; Compatibility Checker
+            </div>
+            <p style="font-size:0.82rem;color:var(--color-text-muted);margin:0 0 0.75rem;">
+              Enter your wrap roll measurements (cm) to compare against verified limits.
+            </p>
+            <form data-fit-form style="display:grid;gap:0.65rem;">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+                <div>
+                  <label for="FitWidth" style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:0.25rem;">Roll width (cm)</label>
+                  <input id="FitWidth" type="number" step="0.1" min="0" class="field-input" placeholder="e.g. 30" data-fit-width>
+                </div>
+                <div>
+                  <label for="FitDiameter" style="display:block;font-size:0.78rem;font-weight:600;margin-bottom:0.25rem;">Roll diameter (cm)</label>
+                  <input id="FitDiameter" type="number" step="0.1" min="0" class="field-input" placeholder="e.g. 5.5" data-fit-diameter>
+                </div>
+              </div>
+              <button type="submit" class="btn btn--secondary btn--sm" style="justify-self:start;">Check compatibility</button>
+              <p class="fit-checker__result" data-fit-result aria-live="polite"></p>
+            </form>
+          </div>
+        {%- endif -%}
       </div>
     </div>
 
-    <!-- Frequently Bought Together -->
+    <!-- Real "Buy This Set" Frequently Bought Together -->
     {%- assign fbt_list = product.metafields.custom.frequently_bought.value -%}
     {%- if fbt_list != blank -%}
-      <div style="margin-top:4rem;">
-        <h2 style="margin-bottom:1.5rem;">{{ 'products.product.frequently_bought' | t }}</h2>
-        <div class="grid grid--4">
+      <div class="fbt-box" data-fbt-widget>
+        <h2 style="margin-bottom:0.35rem;">{{ 'products.product.frequently_bought' | t }}</h2>
+        <p style="font-size:0.88rem;color:var(--color-text-muted);margin:0 0 1.25rem;">
+          Choose the items you'd like and add them together in one tap.
+        </p>
+
+        <div class="fbt-list">
+          <label class="fbt-item{% unless current_variant.available %} fbt-item--unavailable{% endunless %}">
+            <input
+              type="checkbox"
+              data-fbt-check
+              data-variant-id="{{ current_variant.id }}"
+              data-price="{{ current_variant.price }}"
+              data-title="{{ product.title | escape }}"
+              {% if current_variant.available %}checked{% else %}disabled{% endif %}
+            >
+            {%- if product.featured_image -%}
+              <img src="{{ product.featured_image | image_url: width: 140 }}" alt="{{ product.title | escape }}" width="56" height="56" loading="lazy">
+            {%- endif -%}
+            <span class="fbt-item__info">
+              <strong>This item: {{ product.title }}</strong>
+              <span class="fbt-item__meta">
+                {{ current_variant.price | money }}{% unless current_variant.available %} &middot; Out of stock{% endunless %}
+              </span>
+            </span>
+          </label>
+
           {%- for item in fbt_list limit: 4 -%}
-            {% render 'product-card', product: item %}
+            {%- assign fv = item.selected_or_first_available_variant -%}
+            <label class="fbt-item{% unless fv.available %} fbt-item--unavailable{% endunless %}">
+              <input
+                type="checkbox"
+                data-fbt-check
+                data-variant-id="{{ fv.id }}"
+                data-price="{{ fv.price }}"
+                data-title="{{ item.title | escape }}"
+                {% if fv.available %}checked{% else %}disabled{% endif %}
+              >
+              {%- if item.featured_image -%}
+                <img src="{{ item.featured_image | image_url: width: 140 }}" alt="{{ item.title | escape }}" width="56" height="56" loading="lazy">
+              {%- endif -%}
+              <span class="fbt-item__info">
+                <a href="{{ item.url }}" style="font-weight:600;">{{ item.title }}</a>
+                <span class="fbt-item__meta">
+                  {{ fv.price | money }}{% unless fv.available %} &middot; Out of stock{% endunless %}
+                </span>
+              </span>
+            </label>
           {%- endfor -%}
         </div>
+
+        <div class="fbt-footer">
+          <div>
+            <span style="font-size:0.84rem;color:var(--color-text-muted);display:block;">Combined subtotal (<span data-fbt-count>0</span> selected)</span>
+            <strong style="font-size:1.2rem;color:var(--color-primary);" data-fbt-total>₹0</strong>
+          </div>
+          <button type="button" class="btn btn--primary" data-fbt-add-selected>Add Selected to Cart</button>
+        </div>
+        <p class="fbt-status" data-fbt-status aria-live="polite"></p>
       </div>
     {%- endif -%}
+
+    <!-- Compact Recently Viewed Row on PDP (excludes current product) -->
+    <div class="pdp-recent" data-pdp-recent-wrap style="display:none;margin-top:3.5rem;">
+      <div class="section-header section-header--row" style="margin-bottom:1.15rem;">
+        <h2 style="font-size:1.45rem;margin:0;">Recently Viewed</h2>
+        <a href="/pages/wishlist" class="text-link" style="font-size:0.84rem;">View wishlist &rarr;</a>
+      </div>
+      <div class="grid grid--4" data-recently-viewed-grid data-exclude-handle="{{ product.handle | escape }}"></div>
+    </div>
 
     <!-- App Blocks (Reviews etc.) -->
     {%- for block in section.blocks -%}

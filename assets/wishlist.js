@@ -216,13 +216,20 @@
   function renderRecentlyViewed() {
     var containers = document.querySelectorAll('[data-recently-viewed-grid]');
     if (!containers.length) return;
-    var list = readList(RECENT_KEY);
+    var rawList = readList(RECENT_KEY);
     containers.forEach(function (el) {
+      var exclude = el.getAttribute('data-exclude-handle') || '';
+      var list = exclude ? rawList.filter(function (x) { return x.handle !== exclude; }) : rawList;
+      var pdpWrap = el.closest('[data-pdp-recent-wrap]');
+      if (pdpWrap) {
+        pdpWrap.style.display = list.length ? 'block' : 'none';
+      }
       if (!list.length) {
-        el.innerHTML = '<p style="color:var(--color-text-muted);">Products you view will appear here.</p>';
+        el.innerHTML = pdpWrap ? '' : '<p style="color:var(--color-text-muted);">Products you view will appear here.</p>';
         return;
       }
-      el.innerHTML = list.map(function (item) {
+      var maxItems = pdpWrap ? 4 : 12;
+      el.innerHTML = list.slice(0, maxItems).map(function (item) {
         return (
           '<a class="product-card" href="' + escapeHtml(item.url) + '">' +
             '<div class="product-card__media">' +

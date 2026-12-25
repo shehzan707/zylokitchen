@@ -545,5 +545,193 @@
         if (val && field) field.value = val;
       });
     }
+
+    /* Quick-select from logged-in customer orders */
+    document.addEventListener('click', function (e) {
+      var pick = e.target.closest('[data-order-pick]');
+      if (!pick || !reqForm) return;
+      var map = {
+        order: pick.getAttribute('data-order-name'),
+        product: pick.getAttribute('data-product-title'),
+        qty: pick.getAttribute('data-product-qty'),
+        name: pick.getAttribute('data-customer-name'),
+        email: pick.getAttribute('data-customer-email')
+      };
+      Object.keys(map).forEach(function (k) {
+        var field = reqForm.querySelector('[data-prefill="' + k + '"]');
+        if (field && map[k]) field.value = map[k];
+      });
+      reqForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      toast('Order item selected');
+    });
+
+    /* Wrap Dispenser Fit & Compatibility Checker (never guesses Yes) */
+    document.addEventListener('submit', function (e) {
+      var fitForm = e.target.closest('[data-fit-form]');
+      if (!fitForm) return;
+      e.preventDefault();
+      var box = fitForm.closest('[data-fit-checker]');
+      var resultEl = fitForm.querySelector('[data-fit-result]');
+      if (!box || !resultEl) return;
+
+      var wVal = parseFloat(fitForm.querySelector('[data-fit-width]').value);
+      var dVal = parseFloat(fitForm.querySelector('[data-fit-diameter]').value);
+      var maxW = parseFloat(box.getAttribute('data-max-width'));
+      var maxD = parseFloat(box.getAttribute('data-max-diameter'));
+
+      if (isNaN(wVal) || wVal <= 0 || isNaN(dVal) || dVal <= 0) {
+        resultEl.textContent = "We can't confirm compatibility without both measurements.";
+        resultEl.style.color = 'var(--color-text-muted)';
+        return;
+      }
+
+      if (isNaN(maxW) && isNaN(maxD)) {
+        resultEl.textContent = "We can't confirm compatibility until product limits are configured.";
+        resultEl.style.color = 'var(--color-text-muted)';
+        return;
+      }
+
+      var issues = [];
+      if (!isNaN(maxW) && wVal > maxW) {
+        issues.push('width (' + wVal + ' cm exceeds max ' + maxW + ' cm)');
+      }
+      if (!isNaN(maxD) && dVal > maxD) {
+        issues.push('diameter (' + dVal + ' cm exceeds max ' + maxD + ' cm)');
+      }
+
+      if (issues.length) {
+        resultEl.textContent = 'Likely does not fit: ' + issues.join(' and ') + '.';
+        resultEl.style.color = 'var(--color-danger)';
+      } else {
+        resultEl.textContent = 'Compatible: within verified limits' +
+          (!isNaN(maxW) ? ' (max width ' + maxW + ' cm' : '') +
+          (!isNaN(maxD) ? ', max diameter ' + maxD + ' cm)' : ')') + '.';
+        resultEl.style.color = 'var(--color-accent)';
+      }
+    });
+
+    /* Real "Buy This Set" Frequently Bought Together */
+    function updateFbtSummary(widget) {
+      var checks = Array.prototype.slice.call(widget.querySelectorAll('[data-fbt-check]:checked:not(:disabled)'));
+      var totalPaise = checks.reduce(function (sum, c) { return sum + Number(c.getAttribute('data-price') || 0); }, 0);
+      var countEl = widget.querySelector('[data-fbt-count]');
+      var totalEl = widget.querySelector('[data-fbt-total]');
+      var btn = widget.querySelector('[data-fbt-add-selected]');
+      if (countEl) countEl.textContent = String(checks.length);
+      if (totalEl) totalEl.textContent = formatINR(totalPaise);
+      if (btn) btn.disabled = checks.length === 0;
+    }
+
+    document.querySelectorAll('[data-fbt-widget]').forEach(function (widget) {
+      updateFbtSummary(widget);
+      widget.addEventListener('change', function (e) {
+        if (e.target.closest('[data-fbt-check]')) updateFbtSummary(widget);
+      });
+    });
+
+    document.addEventListener('click', function (e) {
+      var addSetBtn = e.target.closest('[data-fbt-add-selected]');
+      if (!addSetBtn) return;
+      var widget = addSetBtn.closest('[data-fbt-widget]');
+      if (!widget) return;
+      var checks = Array.prototype.slice.call(widget.querySelectorAll('[data-fbt-check]:checked:not(:disabled)'));
+      if (!checks.length) return;
+
+      var statusEl = widget.querySelector('[data-fbt-status]');
+      var origLabel = addSetBtn.textContent;
+      addSetBtn.disabled = true;
+      addSetBtn.textContent = 'Adding set…';
+      if (statusEl) statusEl.textContent = '';
+
+      var added = [];
+      var failed = [];
+
+      checks.reduce(function (chain, chk) {
+        return chain.then(function () {
+          var vid = Number(chk.getAttribute('data-variant-id'));
+          var title = chk.getAttribute('data-title') || 'Item';
+          return fetch('/cart/add.js', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ id: vid, quantity: 1 })
+          })
+            .then(function (r) {
+              if (!r.ok) {
+                return r.json().then(function (err) {
+                  throw new Error(err.description || 'Unavailable');
+                });
+              }
+              added.push(title);
+            })
+            .catch(function (err) {
+              failed.push(title + ' (' + err.message + ')');
+            });
+        });
+      }, Promise.resolve()).then(function () {
+        if (statusEl) {
+          if (failed.length && added.length) {
+            statusEl.textContent = 'Added ' + added.length + ' item(s). Could not add: ' + failed.join(', ') + '.';
+            statusEl.style.color = 'var(--color-danger)';
+          } else if (failed.length) {
+            statusEl.textContent = 'Could not add selected items: ' + failed.join(', ') + '.';
+            statusEl.style.color = 'var(--color-danger)';
+          } else {
+            statusEl.textContent = 'Added ' + added.length + ' item(s) to your cart.';
+            statusEl.style.color = 'var(--color-accent)';
+          }
+        }
+        if (added.length && window.ZyloCart) {
+          window.ZyloCart.refresh(true).then(function () {
+            window.ZyloCart.open(addSetBtn);
+          }).catch(function () {});
+        }
+      }).finally(function () {
+        addSetBtn.disabled = false;
+        addSetBtn.textContent = origLabel;
+        updateFbtSummary(widget);
+      });
+    });
+
+    /* Native Shopify Product Recommendations API enhancement */
+    var recSection = document.querySelector('[data-product-recommendations]');
+    if (recSection) {
+      var pid = recSection.getAttribute('data-product-id');
+      var limit = Number(recSection.getAttribute('data-limit') || 4);
+      var intent = recSection.getAttribute('data-intent') || 'related';
+      var isParentAvail = recSection.getAttribute('data-product-available') !== 'false';
+      var grid = recSection.querySelector('[data-recommendations-grid]');
+      if (pid && grid) {
+        fetch('/recommendations/products.json?product_id=' + encodeURIComponent(pid) + '&limit=' + limit + '&intent=' + encodeURIComponent(intent))
+          .then(function (r) { return r.ok ? r.json() : null; })
+          .then(function (data) {
+            var products = data && Array.isArray(data.products) ? data.products : [];
+            if (!isParentAvail) {
+              products = products.filter(function (p) { return p.available; });
+            }
+            if (!products.length) return;
+            grid.innerHTML = products.slice(0, limit).map(function (p) {
+              var img = p.featured_image ? '<img src="' + p.featured_image + '" alt="' + p.title + '" loading="lazy">' : '';
+              var oos = !p.available ? '<span class="product-card__oos-banner" role="status">Out of stock</span>' : '';
+              var v = p.variants && p.variants[0];
+              var priceVal = v ? v.price : p.price;
+              return (
+                '<article class="product-card' + (!p.available ? ' product-card--sold-out' : '') + '">' +
+                  '<div class="product-card__media">' +
+                    '<a href="' + p.url + '" class="product-card__media-link">' + img + oos + '</a>' +
+                  '</div>' +
+                  '<div class="product-card__body">' +
+                    '<h3 class="product-card__title"><a href="' + p.url + '">' + p.title + '</a></h3>' +
+                    '<div class="price"><span class="price__current">' + formatINR(priceVal) + '</span></div>' +
+                    '<div class="product-card__actions">' +
+                      '<a href="' + p.url + '" class="btn btn--secondary btn--sm btn--full">View product</a>' +
+                    '</div>' +
+                  '</div>' +
+                '</article>'
+              );
+            }).join('');
+          })
+          .catch(function () {});
+      }
+    }
   });
 })();
