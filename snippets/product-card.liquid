@@ -32,6 +32,9 @@
       data-product-url="{{ product.url }}"
       data-product-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 480 }}{% endif %}"
       data-product-price="{{ selling_price }}"
+      data-variant-id="{{ current_variant.id }}"
+      data-single-variant="{{ product.has_only_default_variant | json }}"
+      data-product-available="{{ product.available | json }}"
     >
       {% render 'icons', name: 'heart' %}
     </button>

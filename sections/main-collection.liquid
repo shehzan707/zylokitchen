@@ -1,3 +1,16 @@
+{%- liquid
+  assign active_filter_count = 0
+  for filter in collection.filters
+    if filter.type == 'price_range'
+      if filter.min_value.value != nil or filter.max_value.value != nil
+        assign active_filter_count = active_filter_count | plus: 1
+      endif
+    else
+      assign active_filter_count = active_filter_count | plus: filter.active_values.size
+    endif
+  endfor
+-%}
+
 <section class="section-spacing" style="padding-top:1.5rem;">
   <div class="container">
     <nav class="breadcrumbs" aria-label="Breadcrumb">
@@ -15,7 +28,8 @@
 
     {% paginate collection.products by section.settings.products_per_page %}
       <div class="collection-layout">
-        <aside aria-label="Product filters">
+        <!-- Desktop Sidebar Filters -->
+        <aside class="collection-sidebar" aria-label="Product filters">
           <form id="CollectionFiltersForm" method="get">
             {%- if collection.sort_by != blank -%}
               <input type="hidden" name="sort_by" value="{{ collection.sort_by }}">
@@ -23,9 +37,7 @@
 
             {%- for filter in collection.filters -%}
               <div class="filter-group">
-                <div class="filter-group__title">
-                  <span>{{ filter.label }}</span>
-                </div>
+                <div class="filter-group__title"><span>{{ filter.label }}</span></div>
                 {%- case filter.type -%}
                   {%- when 'boolean', 'list' -%}
                     <ul class="filter-list">
@@ -38,7 +50,6 @@
                               value="{{ value.value }}"
                               {% if value.active %}checked{% endif %}
                               {% if value.count == 0 and value.active == false %}disabled{% endif %}
-                              onchange="this.form.submit()"
                             >
                             <span>{{ value.label }}</span>
                           </label>
@@ -64,14 +75,16 @@
                         value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
                       >
                     </div>
-                    <button type="submit" class="btn btn--secondary btn--sm btn--full" style="margin-top:0.6rem;">Apply price</button>
                 {%- endcase -%}
               </div>
             {%- endfor -%}
 
             {%- if collection.filters.size > 0 -%}
-              <div style="margin-top:1rem;">
-                <a href="{{ collection.url }}" class="text-link" style="font-size:0.82rem;">{{ 'collections.general.clear_filters' | t }}</a>
+              <div style="display:grid;gap:0.5rem;margin-top:1rem;">
+                <button type="submit" class="btn btn--primary btn--sm btn--full">Apply filters</button>
+                {%- if active_filter_count > 0 -%}
+                  <a href="{{ collection.url }}{% if collection.sort_by != blank %}?sort_by={{ collection.sort_by }}{% endif %}" class="btn btn--secondary btn--sm btn--full">{{ 'collections.general.clear_filters' | t }}</a>
+                {%- endif -%}
               </div>
             {%- endif -%}
           </form>
@@ -79,8 +92,20 @@
 
         <div>
           <div class="collection-toolbar">
-            <div style="font-size:0.88rem;color:var(--color-text-muted);">
-              {{ 'collections.general.items_count' | t: count: collection.products_count }}
+            <div style="display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;">
+              {%- if collection.filters.size > 0 -%}
+                <button
+                  type="button"
+                  class="btn btn--secondary btn--sm mobile-filter-btn"
+                  data-open-drawer="MobileFilterDrawer"
+                  aria-label="Open filters"
+                >
+                  Filter{% if active_filter_count > 0 %} ({{ active_filter_count }}){% endif %}
+                </button>
+              {%- endif -%}
+              <span style="font-size:0.88rem;color:var(--color-text-muted);">
+                {{ 'collections.general.items_count' | t: count: collection.products_count }}
+              </span>
             </div>
 
             <div style="display:flex;align-items:center;gap:0.5rem;">
@@ -99,6 +124,37 @@
               </select>
             </div>
           </div>
+
+          <!-- Active Filter Chips (one-tap removal) -->
+          {%- if active_filter_count > 0 -%}
+            <div class="active-filters" aria-label="Selected filters">
+              {%- for filter in collection.filters -%}
+                {%- if filter.type == 'price_range' -%}
+                  {%- if filter.min_value.value != nil or filter.max_value.value != nil -%}
+                    <a href="{{ filter.url_to_remove }}" class="filter-chip" aria-label="Remove price filter">
+                      <span>
+                        {{ filter.label }}:
+                        {% if filter.min_value.value %}{{ filter.min_value.value | money }}{% else %}₹0{% endif %}
+                        –
+                        {% if filter.max_value.value %}{{ filter.max_value.value | money }}{% else %}Any{% endif %}
+                      </span>
+                      <span aria-hidden="true">&times;</span>
+                    </a>
+                  {%- endif -%}
+                {%- else -%}
+                  {%- for value in filter.active_values -%}
+                    <a href="{{ value.url_to_remove }}" class="filter-chip" aria-label="Remove {{ filter.label }}: {{ value.label }}">
+                      <span>{{ filter.label }}: {{ value.label }}</span>
+                      <span aria-hidden="true">&times;</span>
+                    </a>
+                  {%- endfor -%}
+                {%- endif -%}
+              {%- endfor -%}
+              <a href="{{ collection.url }}{% if collection.sort_by != blank %}?sort_by={{ collection.sort_by }}{% endif %}" class="filter-chip filter-chip--clear">
+                {{ 'collections.general.clear_filters' | t }}
+              </a>
+            </div>
+          {%- endif -%}
 
           {%- if collection.products.size > 0 -%}
             <div class="grid grid--3">
@@ -132,6 +188,75 @@
           {%- endif -%}
         </div>
       </div>
+
+      <!-- Mobile Filter Drawer (batch selection with Apply / Clear) -->
+      {%- if collection.filters.size > 0 -%}
+        <aside id="MobileFilterDrawer" class="drawer drawer--left" role="dialog" aria-modal="true" aria-label="Filter products" aria-hidden="true">
+          <div class="drawer__header">
+            <h2 class="drawer__title">Filter Products</h2>
+            <button type="button" class="icon-btn" data-close-drawer aria-label="{{ 'general.accessibility.close' | t }}">
+              {% render 'icons', name: 'close' %}
+            </button>
+          </div>
+          <form id="MobileFiltersForm" method="get" class="drawer-form">
+            <div class="drawer__body">
+              {%- if collection.sort_by != blank -%}
+                <input type="hidden" name="sort_by" value="{{ collection.sort_by }}">
+              {%- endif -%}
+
+              {%- for filter in collection.filters -%}
+                <div class="filter-group">
+                  <div class="filter-group__title"><span>{{ filter.label }}</span></div>
+                  {%- case filter.type -%}
+                    {%- when 'boolean', 'list' -%}
+                      <ul class="filter-list">
+                        {%- for value in filter.values -%}
+                          <li>
+                            <label class="filter-check filter-check--touch">
+                              <input
+                                type="checkbox"
+                                name="{{ value.param_name }}"
+                                value="{{ value.value }}"
+                                {% if value.active %}checked{% endif %}
+                                {% if value.count == 0 and value.active == false %}disabled{% endif %}
+                              >
+                              <span>{{ value.label }}</span>
+                            </label>
+                          </li>
+                        {%- endfor -%}
+                      </ul>
+                    {%- when 'price_range' -%}
+                      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;">
+                        <input
+                          class="field-input"
+                          name="{{ filter.min_value.param_name }}"
+                          type="number"
+                          min="0"
+                          placeholder="Min ₹"
+                          value="{% if filter.min_value.value %}{{ filter.min_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
+                        >
+                        <input
+                          class="field-input"
+                          name="{{ filter.max_value.param_name }}"
+                          type="number"
+                          min="0"
+                          placeholder="Max ₹"
+                          value="{% if filter.max_value.value %}{{ filter.max_value.value | money_without_currency | replace: ',', '' }}{% endif %}"
+                        >
+                      </div>
+                  {%- endcase -%}
+                </div>
+              {%- endfor -%}
+            </div>
+            <div class="drawer__footer">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.65rem;">
+                <a href="{{ collection.url }}{% if collection.sort_by != blank %}?sort_by={{ collection.sort_by }}{% endif %}" class="btn btn--secondary btn--full btn--sm">Clear</a>
+                <button type="submit" class="btn btn--primary btn--full btn--sm">Apply</button>
+              </div>
+            </div>
+          </form>
+        </aside>
+      {%- endif -%}
     {% endpaginate %}
   </div>
 </section>

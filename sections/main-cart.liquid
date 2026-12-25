@@ -15,87 +15,122 @@
       {%- if pct > 100 -%}{% assign pct = 100 %}{%- endif -%}
 
       <div class="shipping-bar" style="margin-bottom:1.75rem;">
-        {%- if remaining == 0 -%}
-          <strong>{{ 'cart.general.free_shipping_unlocked' | t }}</strong>
-        {%- else -%}
-          {%- assign rem_money = remaining | money -%}
-          {{ 'cart.general.free_shipping_progress' | t: amount: rem_money }}
-        {%- endif -%}
+        <div id="FullCartShippingMsg">
+          {%- if remaining == 0 -%}
+            <strong>{{ 'cart.general.free_shipping_unlocked' | t }}</strong>
+          {%- else -%}
+            {%- assign rem_money = remaining | money -%}
+            {{ 'cart.general.free_shipping_progress' | t: amount: rem_money }}
+          {%- endif -%}
+        </div>
         <div class="shipping-bar__track">
-          <div class="shipping-bar__fill" style="width:{{ pct }}%;"></div>
+          <div class="shipping-bar__fill" id="FullCartShippingFill" style="width:{{ pct }}%;"></div>
         </div>
       </div>
 
-      <form action="{{ routes.cart_url }}" method="post">
-        <div style="display:grid;grid-template-columns:1fr;gap:2rem;">
-          <div style="overflow-x:auto;">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>Product</th>
-                  <th>Price</th>
-                  <th>Quantity</th>
-                  <th>Total</th>
-                  <th></th>
-                </tr>
-              </thead>
-              <tbody>
-                {%- for item in cart.items -%}
-                  <tr>
-                    <td>
-                      <div style="display:flex;align-items:center;gap:0.85rem;min-width:220px;">
-                        {%- if item.image -%}
-                          <img src="{{ item.image | image_url: width: 160 }}" alt="{{ item.product.title | escape }}" width="64" height="64" style="border-radius:4px;object-fit:cover;">
-                        {%- endif -%}
-                        <div>
-                          <a href="{{ item.url }}" style="font-weight:600;">{{ item.product.title }}</a>
-                          {%- unless item.product.has_only_default_variant -%}
-                            <div style="font-size:0.8rem;color:var(--color-text-muted);">{{ item.variant.title }}</div>
-                          {%- endunless -%}
-                          {%- if item.line_level_discount_allocations.size > 0 -%}
-                            <div style="font-size:0.78rem;color:var(--color-accent);font-weight:600;">
-                              {%- for d in item.line_level_discount_allocations -%}
-                                {{ d.discount_application.title }} (−{{ d.amount | money }})
-                              {%- endfor -%}
-                            </div>
-                          {%- endif -%}
-                        </div>
+      <form action="{{ routes.cart_url }}" method="post" id="FullCartForm">
+        <div class="full-cart-layout">
+          <div class="full-cart-items">
+            <p id="FullCartStatus" class="cart-status-line" aria-live="polite"></p>
+            {%- for item in cart.items -%}
+              <article class="cart-card" data-full-cart-key="{{ item.key }}">
+                <a href="{{ item.url }}" class="cart-card__media">
+                  {%- if item.image -%}
+                    <img src="{{ item.image | image_url: width: 220 }}" alt="{{ item.product.title | escape }}" width="96" height="96" loading="lazy">
+                  {%- endif -%}
+                </a>
+
+                <div class="cart-card__body">
+                  <div class="cart-card__top">
+                    <div>
+                      <a href="{{ item.url }}" class="cart-card__title">{{ item.product.title }}</a>
+                      {%- unless item.product.has_only_default_variant -%}
+                        <div class="cart-item__variant">{{ item.variant.title }}</div>
+                      {%- endunless -%}
+                      <div class="cart-item__unit" data-line-unit>
+                        {{ item.final_price | money }} each &middot; Quantity {{ item.quantity }}
                       </div>
-                    </td>
-                    <td>{{ item.final_price | money }}</td>
-                    <td>
-                      <input type="number" name="updates[]" value="{{ item.quantity }}" min="0" class="field-input" style="width:74px;padding:0.45rem;">
-                    </td>
-                    <td style="font-weight:600;">{{ item.final_line_price | money }}</td>
-                    <td>
-                      <a href="{{ item.url_to_remove }}" style="font-size:0.82rem;color:var(--color-text-muted);text-decoration:underline;">{{ 'cart.general.remove' | t }}</a>
-                    </td>
-                  </tr>
-                {%- endfor -%}
-              </tbody>
-            </table>
+                      {%- if item.line_level_discount_allocations.size > 0 -%}
+                        <div class="cart-item__discount">
+                          {%- for d in item.line_level_discount_allocations -%}
+                            {{ d.discount_application.title }} (−{{ d.amount | money }})
+                          {%- endfor -%}
+                        </div>
+                      {%- endif -%}
+                    </div>
+                    <div class="cart-card__total" data-line-total>{{ item.final_line_price | money }}</div>
+                  </div>
+
+                  <div class="cart-card__controls">
+                    <div class="qty-selector">
+                      <button type="button" aria-label="Decrease quantity" data-full-cart-step="-1">−</button>
+                      <input
+                        type="number"
+                        name="updates[]"
+                        value="{{ item.quantity }}"
+                        min="0"
+                        max="999"
+                        inputmode="numeric"
+                        aria-label="Quantity for {{ item.product.title | escape }}"
+                        data-full-cart-qty="{{ item.key }}"
+                      >
+                      <button type="button" aria-label="Increase quantity" data-full-cart-step="1">+</button>
+                    </div>
+
+                    <div class="cart-item__links">
+                      <button
+                        type="button"
+                        class="text-link link-btn-muted"
+                        data-cart-save-later="{{ item.key }}"
+                        data-handle="{{ item.product.handle | escape }}"
+                        data-title="{{ item.product.title | escape }}"
+                        data-url="{{ item.url }}"
+                        data-image="{% if item.image %}{{ item.image | image_url: width: 220 }}{% endif %}"
+                        data-price="{{ item.final_price }}"
+                        data-variant-id="{{ item.variant_id }}"
+                      >
+                        Save for later
+                      </button>
+                      <button
+                        type="button"
+                        class="text-link link-btn-muted"
+                        data-cart-qty="{{ item.key }}"
+                        data-qty="0"
+                      >
+                        {{ 'cart.general.remove' | t }}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </article>
+            {%- endfor -%}
           </div>
 
-          <div class="card-box" style="max-width:440px;margin-left:auto;width:100%;">
-            {%- if cart.total_discount > 0 -%}
-              <div style="display:flex;justify-content:space-between;color:var(--color-accent);margin-bottom:0.5rem;">
-                <span>{{ 'cart.general.savings' | t }}</span>
-                <strong>−{{ cart.total_discount | money }}</strong>
-              </div>
-            {%- endif -%}
+          <aside class="card-box full-cart-summary">
+            <div
+              id="FullCartSavingsWrap"
+              style="display:{% if cart.total_discount > 0 %}flex{% else %}none{% endif %};justify-content:space-between;color:var(--color-accent);margin-bottom:0.5rem;"
+            >
+              <span>{{ 'cart.general.savings' | t }}</span>
+              <strong id="FullCartSavings">−{{ cart.total_discount | money }}</strong>
+            </div>
             <div style="display:flex;justify-content:space-between;font-size:1.15rem;margin-bottom:0.4rem;">
               <span>{{ 'cart.general.subtotal' | t }}</span>
-              <strong>{{ cart.total_price | money }}</strong>
+              <strong id="FullCartSubtotal">{{ cart.total_price | money }}</strong>
             </div>
             <p style="font-size:0.82rem;color:var(--color-text-muted);margin-bottom:1.15rem;">
               {{ 'cart.general.shipping_note' | t }}
             </p>
             <div style="display:grid;gap:0.65rem;">
-              <button type="submit" name="update" class="btn btn--secondary btn--full btn--sm">Update Cart</button>
               <button type="submit" name="checkout" class="btn btn--primary btn--full">{{ 'cart.general.checkout' | t }}</button>
-              <a href="{{ routes.all_products_collection_url }}" class="text-link" style="justify-content:center;margin-top:0.25rem;">{{ 'cart.general.continue_shopping' | t }}</a>
+              <noscript>
+                <button type="submit" name="update" class="btn btn--secondary btn--full btn--sm">Update Cart</button>
+              </noscript>
+              <a href="{{ routes.all_products_collection_url }}" class="text-link" style="justify-content:center;margin-top:0.25rem;">
+                {{ 'cart.general.continue_shopping' | t }}
+              </a>
             </div>
-          </div>
+          </aside>
         </div>
       </form>
     {%- endif -%}

@@ -3,6 +3,7 @@
 
   var WISHLIST_KEY = 'zylo_wishlist_v1';
   var RECENT_KEY = 'zylo_recently_viewed_v1';
+  var MAX_WISHLIST = 40;
 
   function readList(key) {
     try {
@@ -17,8 +18,9 @@
   function writeList(key, list) {
     try {
       localStorage.setItem(key, JSON.stringify(list));
+      return true;
     } catch (e) {
-      /* ignore quota errors */
+      return false;
     }
   }
 
@@ -31,6 +33,15 @@
     });
   }
 
+  function escapeHtml(str) {
+    return String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function getWishlist() {
     return readList(WISHLIST_KEY);
   }
@@ -39,51 +50,111 @@
     return getWishlist().some(function (item) { return item.handle === handle; });
   }
 
-  function toggleWishlist(item) {
+  function addItem(item) {
+    if (!item || !item.handle) return { ok: false, reason: 'invalid' };
     var list = getWishlist();
-    var idx = list.findIndex(function (x) { return x.handle === item.handle; });
-    var added = false;
-    if (idx >= 0) {
-      list.splice(idx, 1);
-    } else {
-      list.unshift(item);
-      added = true;
+    if (list.some(function (x) { return x.handle === item.handle; })) {
+      return { ok: true, added: false, duplicate: true };
     }
-    writeList(WISHLIST_KEY, list.slice(0, 40));
+    if (list.length >= MAX_WISHLIST) {
+      if (window.ZyloToast) {
+        window.ZyloToast('Wishlist is full (' + MAX_WISHLIST + ' items). Remove an item before saving another.');
+      }
+      return { ok: false, reason: 'limit' };
+    }
+    list.unshift(item);
+    if (!writeList(WISHLIST_KEY, list)) {
+      if (window.ZyloToast) {
+        window.ZyloToast('Could not save to wishlist. Check browser storage settings.');
+      }
+      return { ok: false, reason: 'storage' };
+    }
     syncWishlistUI();
-    if (window.ZyloToast) {
-      window.ZyloToast(added ? 'Saved to wishlist' : 'Removed from wishlist');
+    return { ok: true, added: true };
+  }
+
+  function removeItem(handle) {
+    var list = getWishlist().filter(function (x) { return x.handle !== handle; });
+    if (!writeList(WISHLIST_KEY, list)) {
+      if (window.ZyloToast) {
+        window.ZyloToast('Could not update wishlist. Check browser storage settings.');
+      }
+      return false;
     }
-    return added;
+    syncWishlistUI();
+    return true;
+  }
+
+  function toggleWishlist(item) {
+    if (!item || !item.handle) return false;
+    if (isWishlisted(item.handle)) {
+      if (removeItem(item.handle) && window.ZyloToast) {
+        window.ZyloToast('Removed from wishlist');
+      }
+      return false;
+    }
+    var res = addItem(item);
+    if (res.ok && res.added && window.ZyloToast) {
+      window.ZyloToast('Saved to wishlist');
+    }
+    return Boolean(res.ok && res.added);
   }
 
   function renderWishlistInto(container) {
     if (!container) return;
     var list = getWishlist();
     if (!list.length) {
-      container.innerHTML = '<p style="color:var(--color-text-muted);text-align:center;padding:2rem 0;">Your wishlist is empty. Save your favourite kitchen essentials to find them easily later.</p>';
+      container.innerHTML =
+        '<div class="wishlist-empty">' +
+          '<p>Your wishlist is empty. Save your favourite kitchen essentials to find them easily later.</p>' +
+          '<a href="/collections/all" class="btn btn--primary btn--sm">Browse products</a>' +
+        '</div>';
       return;
     }
 
     container.innerHTML = list.map(function (item) {
-      var stockHtml = item.available === false
-        ? '<span class="badge badge--sold-out" style="margin-top:0.25rem;">Out of stock</span>'
-        : '';
+      var title = escapeHtml(item.title);
+      var url = escapeHtml(item.url);
+      var image = escapeHtml(item.image || '');
+      var handle = escapeHtml(item.handle);
+      var isAvailable = item.available !== false;
+      var hasVariant = Boolean(item.variant_id);
+      var singleOption = item.has_only_default_variant !== false;
+
+      var actionHtml = '';
+      if (!isAvailable) {
+        actionHtml = '<span class="badge badge--sold-out">Out of stock</span>';
+      } else if (hasVariant && singleOption) {
+        actionHtml =
+          '<button type="button" class="btn btn--primary btn--sm" data-quick-add data-variant-id="' +
+          escapeHtml(item.variant_id) + '">Add to cart</button>';
+      } else {
+        actionHtml = '<a class="btn btn--secondary btn--sm" href="' + url + '">Choose options</a>';
+      }
+
       return (
         '<div class="cart-item">' +
-          '<a href="' + item.url + '"><img class="cart-item__img" src="' + (item.image || '') + '" alt="' + (item.title || '') + '" loading="lazy"></a>' +
+          '<a href="' + url + '"><img class="cart-item__img" src="' + image + '" alt="' + title + '" loading="lazy"></a>' +
           '<div>' +
-            '<a href="' + item.url + '" style="font-weight:600;display:block;margin-bottom:4px;">' + item.title + '</a>' +
+            '<a href="' + url + '" style="font-weight:600;display:block;margin-bottom:4px;">' + title + '</a>' +
             (item.price ? '<div style="font-size:0.9rem;color:var(--color-primary);font-weight:600;">' + formatINR(item.price) + '</div>' : '') +
-            stockHtml +
-            '<div style="display:flex;gap:0.85rem;margin-top:0.5rem;">' +
-              '<a class="text-link" href="' + item.url + '">View product</a>' +
-              '<button type="button" class="text-link" style="background:none;border:0;cursor:pointer;color:var(--color-text-muted);" data-wishlist-remove="' + item.handle + '">Remove</button>' +
+            '<div class="wishlist-item__actions">' +
+              actionHtml +
+              '<a class="text-link" href="' + url + '">View</a>' +
+              '<button type="button" class="text-link link-btn-muted" data-wishlist-remove="' + handle + '">Remove</button>' +
             '</div>' +
           '</div>' +
         '</div>'
       );
     }).join('');
+  }
+
+  function updateWishlistButtonLabel(btn, active) {
+    var labelEl = btn.querySelector('[data-wishlist-label]');
+    if (labelEl) {
+      labelEl.textContent = active ? 'Saved · Remove from Wishlist' : 'Save to Wishlist';
+    }
+    btn.setAttribute('aria-label', active ? 'Remove from wishlist' : 'Save to wishlist');
   }
 
   function syncWishlistUI() {
@@ -98,6 +169,7 @@
       var active = isWishlisted(handle);
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      updateWishlistButtonLabel(btn, active);
     });
 
     renderWishlistInto(document.getElementById('WishlistDrawerBody'));
@@ -112,20 +184,25 @@
         .then(function (r) { return r.ok ? r.json() : null; })
         .then(function (p) {
           if (!p) return item;
-          var v = p.variants && p.variants[0];
+          var variants = Array.isArray(p.variants) ? p.variants : [];
+          var availVariant = variants.find(function (v) { return v.available; }) || variants[0];
+          var singleOption = variants.length <= 1 && (!p.options || p.options.length <= 1);
           return {
             handle: item.handle,
             title: p.title || item.title,
             url: p.url || item.url,
-            image: (p.featured_image || item.image),
-            price: v ? v.price : p.price,
-            available: Boolean(p.available)
+            image: p.featured_image || item.image,
+            price: availVariant ? availVariant.price : p.price,
+            available: Boolean(p.available),
+            variant_id: availVariant ? availVariant.id : item.variant_id,
+            has_only_default_variant: singleOption
           };
         })
         .catch(function () { return item; });
     })).then(function (updated) {
-      writeList(WISHLIST_KEY, updated);
-      syncWishlistUI();
+      if (writeList(WISHLIST_KEY, updated)) {
+        syncWishlistUI();
+      }
     });
   }
 
@@ -147,12 +224,12 @@
       }
       el.innerHTML = list.map(function (item) {
         return (
-          '<a class="product-card" href="' + item.url + '">' +
+          '<a class="product-card" href="' + escapeHtml(item.url) + '">' +
             '<div class="product-card__media">' +
-              (item.image ? '<img src="' + item.image + '" alt="' + item.title + '" loading="lazy">' : '') +
+              (item.image ? '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.title) + '" loading="lazy">' : '') +
             '</div>' +
             '<div class="product-card__body">' +
-              '<p class="product-card__title">' + item.title + '</p>' +
+              '<p class="product-card__title">' + escapeHtml(item.title) + '</p>' +
               (item.price ? '<span class="price__current">' + formatINR(item.price) + '</span>' : '') +
             '</div>' +
           '</a>'
@@ -165,23 +242,32 @@
     var toggle = e.target.closest('[data-wishlist-toggle]');
     if (toggle) {
       e.preventDefault();
+      var priceAttr = Number(toggle.getAttribute('data-product-price') || 0);
+      var singleAttr = toggle.getAttribute('data-single-variant');
       toggleWishlist({
         handle: toggle.getAttribute('data-product-handle'),
         title: toggle.getAttribute('data-product-title'),
         url: toggle.getAttribute('data-product-url'),
         image: toggle.getAttribute('data-product-image'),
-        price: Number(toggle.getAttribute('data-product-price') || 0),
-        available: true
+        price: priceAttr,
+        variant_id: toggle.getAttribute('data-variant-id') || '',
+        has_only_default_variant: singleAttr !== 'false',
+        available: toggle.getAttribute('data-product-available') !== 'false'
       });
       return;
     }
 
     var rem = e.target.closest('[data-wishlist-remove]');
     if (rem) {
-      var handle = rem.getAttribute('data-wishlist-remove');
-      var list = getWishlist().filter(function (x) { return x.handle !== handle; });
-      writeList(WISHLIST_KEY, list);
+      removeItem(rem.getAttribute('data-wishlist-remove'));
+    }
+  });
+
+  window.addEventListener('storage', function (e) {
+    if (e.key === WISHLIST_KEY) {
       syncWishlistUI();
+    } else if (e.key === RECENT_KEY) {
+      renderRecentlyViewed();
     }
   });
 
@@ -194,5 +280,12 @@
     }
   });
 
-  window.ZyloWishlist = { sync: syncWishlistUI, get: getWishlist, refresh: refreshWishlistPrices };
+  window.ZyloWishlist = {
+    sync: syncWishlistUI,
+    get: getWishlist,
+    add: addItem,
+    remove: removeItem,
+    refresh: refreshWishlistPrices,
+    maxItems: MAX_WISHLIST
+  };
 })();

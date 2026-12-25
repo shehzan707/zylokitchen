@@ -38,10 +38,11 @@
     <div class="pdp-grid">
       <!-- Media Gallery -->
       <div>
-        <div class="pdp-gallery__main">
+        <div class="pdp-gallery__main" id="PdpGalleryMain" data-media-count="{{ product.media.size }}">
           {%- for media in product.media -%}
             <div
               data-media-panel="{{ media.id }}"
+              data-media-index="{{ forloop.index0 }}"
               style="{% unless forloop.first %}display:none;{% endunless %}width:100%;height:100%;"
             >
               {%- case media.media_type -%}
@@ -64,9 +65,26 @@
               No media uploaded yet
             </div>
           {%- endfor -%}
+
+          {%- if product.media.size > 1 -%}
+            <span class="pdp-gallery__counter" id="PdpGalleryCounter" aria-live="polite">1 / {{ product.media.size }}</span>
+          {%- endif -%}
         </div>
 
         {%- if product.media.size > 1 -%}
+          <div class="pdp-dots" role="tablist" aria-label="Product media">
+            {%- for media in product.media -%}
+              <button
+                type="button"
+                class="pdp-dot{% if forloop.first %} is-active{% endif %}"
+                data-media-dot
+                data-media-target="{{ media.id }}"
+                data-media-index="{{ forloop.index0 }}"
+                aria-label="Go to image {{ forloop.index }} of {{ product.media.size }}"
+              ></button>
+            {%- endfor -%}
+          </div>
+
           <div class="pdp-thumbs">
             {%- for media in product.media -%}
               <button
@@ -74,6 +92,7 @@
                 class="pdp-thumb{% if forloop.first %} is-active{% endif %}"
                 data-media-thumb
                 data-media-target="{{ media.id }}"
+                data-media-index="{{ forloop.index0 }}"
                 aria-label="View media {{ forloop.index }}"
               >
                 <img src="{{ media.preview_image | image_url: width: 160 }}" alt="{{ media.alt | default: product.title | escape }}" loading="lazy">
@@ -187,18 +206,35 @@
               {{ 'products.product.buy_now' | t }}
             </button>
 
-            <button
-              type="button"
-              class="btn btn--secondary btn--full btn--sm"
-              data-wishlist-toggle
-              data-product-handle="{{ product.handle | escape }}"
-              data-product-title="{{ product.title | escape }}"
-              data-product-url="{{ product.url }}"
-              data-product-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 480 }}{% endif %}"
-              data-product-price="{{ current_variant.price }}"
-            >
-              {% render 'icons', name: 'heart' %} Save to Wishlist
-            </button>
+            <div style="display:grid;grid-template-columns:1fr auto;gap:0.6rem;">
+              <button
+                type="button"
+                class="btn btn--secondary btn--full btn--sm"
+                data-wishlist-toggle
+                data-product-handle="{{ product.handle | escape }}"
+                data-product-title="{{ product.title | escape }}"
+                data-product-url="{{ product.url }}"
+                data-product-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 480 }}{% endif %}"
+                data-product-price="{{ current_variant.price }}"
+                data-variant-id="{{ current_variant.id }}"
+                data-single-variant="{{ product.has_only_default_variant | json }}"
+                data-product-available="{{ product.available | json }}"
+              >
+                {% render 'icons', name: 'heart' %}
+                <span data-wishlist-label>Save to Wishlist</span>
+              </button>
+
+              <button
+                type="button"
+                class="btn btn--subtle btn--sm"
+                data-share-product
+                data-share-title="{{ product.title | escape }}"
+                data-share-url="{{ shop.url }}{{ product.url }}"
+                aria-label="Share this product"
+              >
+                Share
+              </button>
+            </div>
           </div>
         {% endform %}
 
@@ -355,16 +391,24 @@
     id="StickyAtcBtn"
     class="btn btn--primary btn--sm"
     data-quick-add
+    data-use-pdp-qty
     data-variant-id="{{ current_variant.id }}"
   >
     {{ 'products.product.add_to_cart' | t }}
   </button>
 </div>
 
-<!-- Zoom Lightbox -->
-<div class="lightbox" id="ProductLightbox" aria-hidden="true">
-  <button type="button" class="lightbox__close" data-close-drawer aria-label="Close zoom">&times;</button>
-  <img id="ProductLightboxImg" src="" alt="{{ product.title | escape }}">
+<!-- Zoom Lightbox with pan/pinch controls -->
+<div class="lightbox" id="ProductLightbox" role="dialog" aria-modal="true" aria-label="Product image zoom" aria-hidden="true">
+  <div class="lightbox__toolbar">
+    <button type="button" class="lightbox__tool-btn" data-lb-zoom="-0.5" aria-label="Zoom out">−</button>
+    <button type="button" class="lightbox__tool-btn" data-lb-zoom="reset" aria-label="Reset zoom">100%</button>
+    <button type="button" class="lightbox__tool-btn" data-lb-zoom="0.5" aria-label="Zoom in">+</button>
+    <button type="button" class="lightbox__close" data-close-drawer aria-label="Close zoom">&times;</button>
+  </div>
+  <div class="lightbox__stage" id="ProductLightboxStage">
+    <img id="ProductLightboxImg" src="" alt="{{ product.title | escape }}">
+  </div>
 </div>
 
 {% schema %}
