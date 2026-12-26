@@ -1,0 +1,44 @@
+{%- liquid
+  assign ny_variant = product.selected_or_first_available_variant | default: product
+  assign ny_price = ny_variant.price
+  assign ny_compare = ny_variant.compare_at_price
+  assign ny_discount = 0
+  assign ny_has_discount = false
+
+  if ny_compare != blank and ny_compare > ny_price
+    assign ny_has_discount = true
+    assign ny_discount = ny_compare | minus: ny_price | times: 100.0 | divided_by: ny_compare | round
+  endif
+-%}
+
+{%- if settings.promo_enabled and ny_has_discount -%}
+  <div class="ny-banner{% if compact %} ny-banner--compact{% endif %} promo-only" data-promo-banner>
+    <div class="ny-banner__header">
+      <span class="ny-banner__tag">New Year Sale</span>
+      <span class="ny-banner__copy">
+        <strong data-ny-pct>{{ ny_discount }}% OFF</strong>, valid till 31 December 2026
+      </span>
+    </div>
+
+    {%- if settings.promo_show_countdown -%}
+      <div class="ny-timer" data-promo-countdown data-cd-format="tile" role="timer" aria-live="off" aria-label="Time left in New Year Sale">
+        <div class="ny-tile">
+          <span class="ny-tile__num" data-cd-days>00</span>
+          <span class="ny-tile__lbl">Days</span>
+        </div>
+        <div class="ny-tile">
+          <span class="ny-tile__num" data-cd-hours>00</span>
+          <span class="ny-tile__lbl">Hrs</span>
+        </div>
+        <div class="ny-tile">
+          <span class="ny-tile__num" data-cd-mins>00</span>
+          <span class="ny-tile__lbl">Min</span>
+        </div>
+        <div class="ny-tile">
+          <span class="ny-tile__num" data-cd-secs>00</span>
+          <span class="ny-tile__lbl">Sec</span>
+        </div>
+      </div>
+    {%- endif -%}
+  </div>
+{%- endif -%}

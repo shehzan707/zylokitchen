@@ -221,11 +221,22 @@
     var tierBtn = e.target.closest('[data-bulk-qty]');
     if (tierBtn) {
       var qty = Number(tierBtn.getAttribute('data-bulk-qty'));
+      var unit = Number(tierBtn.getAttribute('data-bulk-unit') || 0);
       var qtyInput = document.getElementById('ProductQtyInput');
       if (qtyInput && qty > 0) qtyInput.value = String(qty);
       document.querySelectorAll('[data-bulk-qty]').forEach(function (b) {
         b.classList.toggle('is-active', b === tierBtn);
       });
+      var box = tierBtn.closest('[data-bulk-tiers]');
+      var summary = box && box.querySelector('[data-bulk-summary]');
+      if (summary && qty > 0 && unit > 0) {
+        var total = Math.round(qty * unit * 100) / 100;
+        var unitStr = '₹' + unit.toLocaleString('en-IN');
+        var totalStr = '₹' + total.toLocaleString('en-IN');
+        summary.innerHTML =
+          '<span>Selected: <strong>' + qty + (qty === 1 ? ' pc' : ' pcs') + '</strong> (' + unitStr + ' each)</span>' +
+          '<strong>Total: ' + totalStr + '</strong>';
+      }
       return;
     }
 
@@ -325,6 +336,14 @@
     }
 
     var soldBadge = document.getElementById('PdpSoldOutBadge');
+    var nyBanner = document.querySelector('[data-promo-banner]');
+    if (nyBanner) {
+      var nyOnSale = v.compare_at_price && v.compare_at_price > v.price;
+      var nyPct = nyOnSale ? Math.round(((v.compare_at_price - v.price) * 100) / v.compare_at_price) : 0;
+      var nyPctEl = nyBanner.querySelector('[data-ny-pct]');
+      if (nyPctEl && nyOnSale) nyPctEl.textContent = nyPct + '% OFF';
+      nyBanner.style.display = nyOnSale ? '' : 'none';
+    }
     var addBtn = document.getElementById('PdpAddBtn');
     var buyNowBtn = document.getElementById('PdpBuyNowBtn');
     var bisBox = document.getElementById('BackInStockBox');

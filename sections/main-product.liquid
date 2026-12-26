@@ -116,10 +116,12 @@
           <div id="PdpPriceWrap">
             {% render 'price', product: product, show_savings: true, large: true %}
           </div>
-          <p style="font-size:0.8rem;color:var(--color-text-muted);margin:0.35rem 0 0;">
-            {{ 'products.product.tax_inclusive' | t }}
+          <p style="font-size:0.82rem;color:var(--color-text-muted);margin:0.35rem 0 0;">
+            Prices exclude shipping. <strong>Shipping is extra</strong> (free on orders above ₹{{ settings.free_shipping_threshold | default: 1999 }}).
           </p>
         </div>
+
+        {% render 'ny-sale-banner', product: product, compact: false %}
 
         {%- if product.metafields.custom.short_benefits != blank -%}
           <div class="card-box" style="padding:0.95rem 1.1rem;font-size:0.9rem;">
@@ -138,24 +140,46 @@
 
         {%- assign bulk_tiers = product.metafields.custom.bulk_offers.value -%}
         {%- if bulk_tiers != blank and bulk_tiers.size > 0 -%}
-          <div class="bulk-tiers">
+          <div class="bulk-tiers" data-bulk-tiers>
             <div style="font-weight:700;font-size:0.9rem;color:var(--color-primary);">
               {{ 'products.product.bulk_offers' | t }}
             </div>
+
+            <button
+              type="button"
+              class="bulk-tier-btn is-active"
+              data-bulk-qty="1"
+              data-bulk-unit="{{ current_variant.price | divided_by: 100.0 }}"
+            >
+              <span><strong>1 pc</strong> &mdash; {{ current_variant.price | money }} each</span>
+              <span style="color:var(--color-text-muted);font-weight:600;">Total {{ current_variant.price | money }}</span>
+            </button>
+
             {%- for tier in bulk_tiers -%}
               {%- assign t_qty = tier.quantity | plus: 0 -%}
               {%- assign t_unit = tier.unit_price | plus: 0 -%}
               {%- assign t_total = t_qty | times: t_unit -%}
               {%- assign base_total = current_variant.price | divided_by: 100.0 | times: t_qty -%}
               {%- assign t_save = base_total | minus: t_total -%}
-              <button type="button" class="bulk-tier-btn" data-bulk-qty="{{ t_qty }}">
-                <span><strong>Buy {{ t_qty }}</strong> &mdash; ₹{{ t_unit }}/pc</span>
+              <button
+                type="button"
+                class="bulk-tier-btn"
+                data-bulk-qty="{{ t_qty }}"
+                data-bulk-unit="{{ t_unit }}"
+              >
+                <span><strong>{{ t_qty }} pcs</strong> &mdash; ₹{{ t_unit }} each</span>
                 <span style="color:var(--color-accent);font-weight:600;">
                   Total ₹{{ t_total }}{% if t_save > 0 %} (Save ₹{{ t_save | round }}){% endif %}
                 </span>
               </button>
             {%- endfor -%}
-            <p style="font-size:0.74rem;color:var(--color-text-muted);margin:0.55rem 0 0;">
+
+            <div class="bulk-tier-summary" data-bulk-summary aria-live="polite">
+              <span>Selected: <strong>1 pc</strong> ({{ current_variant.price | money }} each)</span>
+              <strong>Total: {{ current_variant.price | money }}</strong>
+            </div>
+
+            <p style="font-size:0.74rem;color:var(--color-text-muted);margin:0.45rem 0 0;">
               Eligible bulk savings apply automatically in your cart and at checkout.
             </p>
           </div>

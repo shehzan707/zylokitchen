@@ -1,15 +1,15 @@
 {%- if section.settings.enabled -%}
-  <div class="announcement-bar" role="region" aria-label="Store announcements">
+  <div class="announcement-bar promo-only" role="region" aria-label="Store announcements">
     <div class="container announcement-bar__inner">
       {%- if settings.promo_enabled -%}
-        <span class="promo-only">
+        <span class="announcement-bar__text">
           {{ settings.promo_banner_text }}
           {%- if section.settings.link_url != blank and section.settings.link_label != blank -%}
             <a class="announcement-bar__link" href="{{ section.settings.link_url }}">{{ section.settings.link_label }}</a>
           {%- endif -%}
         </span>
         {%- if settings.promo_show_countdown -%}
-          <span class="countdown promo-only" data-promo-countdown aria-live="polite">
+          <span class="countdown" data-promo-countdown aria-label="Time left in New Year Sale">
             <span class="countdown__unit" data-cd-days>00d</span>
             <span class="countdown__unit" data-cd-hours>00h</span>
             <span class="countdown__unit" data-cd-mins>00m</span>
@@ -37,7 +37,7 @@
       "type": "text",
       "id": "fallback_text",
       "label": "Standard announcement (when no promo is active)",
-      "default": "Free shipping on orders of ₹1,999 or more · Thoughtfully made kitchen essentials"
+      "default": "Free shipping on orders above ₹1,999 · Shipping is extra below ₹1,999"
     },
     {
       "type": "text",

@@ -40,9 +40,13 @@
                   <strong>Includes:</strong> {{ block.settings.contents }}
                 </p>
               {%- endif -%}
-              <div style="margin-bottom:1.1rem;">
+              <div style="margin-bottom:0.85rem;">
                 {% render 'price', product: combo, show_savings: true, large: false %}
               </div>
+              {% render 'ny-sale-banner', product: combo, compact: true %}
+              <p style="font-size:0.78rem;color:var(--color-text-muted);margin:0 0 0.85rem;">
+                Shipping is extra (free on orders above ₹{{ settings.free_shipping_threshold | default: 1999 }}).
+              </p>
               {%- if combo.available -%}
                 <div style="display:flex;flex-wrap:wrap;gap:0.65rem;align-items:center;">
                   <button
