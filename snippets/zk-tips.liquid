@@ -1,0 +1,19 @@
+<svg viewBox="0 0 240 160" aria-hidden="true" fill="none" stroke="#542235" stroke-linecap="round" stroke-linejoin="round" stroke-width="4">
+<circle cx="120" cy="80" r="76" fill="#fff3d5" stroke="none"/>
+{% case step %}
+{% when 2 %}
+<circle cx="120" cy="80" r="55" fill="#ffdea0"/><circle cx="120" cy="80" r="47" fill="#fffdf5"/>
+{% for i in (1..7) %}{% assign y = i | times: 10 | plus: 40 %}<path stroke-width="1.6" d="M86 {{ y }}h68M{{ y | plus: 40 }} 46v68"/>{% endfor %}
+{% when 3 %}
+<path d="M83 23h62v49H83zM145 28h15q20 18 0 35h-15M78 23h72M79 72h70" fill="#fff"/>
+<path d="M94 81v14m10-14v10m10-10v17m10-17v10m10-10v14" stroke-dasharray="1 5"/>
+<path d="M65 106h110q-12 35-55 35t-55-35" fill="#ffc35b"/>
+{% when 4 %}
+<path d="M75 36h72v67H75zM147 44h21q14 23 0 47h-21M70 36h82M70 103h82" fill="#fff"/>
+<path d="M64 120h119m-119-6v12m119-12v12M55 36v67m-5-67h10m-10 67h10" stroke="#9d3320" stroke-width="2.5"/>
+{% else %}
+<path d="M106 24Q70 78 70 94a36 36 0 0 0 72 0q0-16-36-70z" fill="#8ad7c8"/>
+<path d="M86 94q1 15 16 19" stroke="white"/>
+<path d="M158 26q3 26 23 27-20 2-23 26-3-24-23-26 20-1 23-27" fill="#ffc34d"/>
+{% endcase %}
+</svg>

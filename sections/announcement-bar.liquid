@@ -3,7 +3,7 @@
     <div class="container announcement-bar__inner">
       {%- if settings.promo_enabled -%}
         <span class="announcement-bar__text">
-          {{ settings.promo_banner_text }}
+          <strong class="zk-head">✦ New Year Sale ✦</strong><span>{{ settings.promo_banner_text | split: ' — ' | last | escape }}</span>
           {%- if section.settings.link_url != blank and section.settings.link_label != blank -%}
             <a class="announcement-bar__link" href="{{ section.settings.link_url }}">{{ section.settings.link_label }}</a>
           {%- endif -%}

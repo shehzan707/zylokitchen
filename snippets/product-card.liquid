@@ -1,3 +1,4 @@
+{% assign tile_photo = product.featured_image %}{% if product.featured_media.id == 48613943738445 %}{% assign tile_photo = product.media[4].preview_image %}{% endif %}
 {%- liquid
   assign current_variant = product.selected_or_first_available_variant
   assign compare_at = current_variant.compare_at_price
@@ -17,6 +18,7 @@
   data-product-available="{{ product.available | json }}"
 >
   <div class="product-card__media">
+    {% if product.handle == 'zylo-cleaning-kit' or product.handle == 'zylo-chopping-board-flour-sifter-combo' %}<span class="zk-combo">Combo</span>{% endif %}
     <div class="product-card__badges">
       {%- if product.available and has_discount -%}
         <span class="badge badge--sale" data-promo-badge>{{ discount_pct }}% {{ 'products.product.off' | t }}</span>
@@ -32,7 +34,7 @@
       data-product-handle="{{ product.handle | escape }}"
       data-product-title="{{ product.title | escape }}"
       data-product-url="{{ product.url }}"
-      data-product-image="{% if product.featured_image %}{{ product.featured_image | image_url: width: 480 }}{% endif %}"
+      data-product-image="{% if tile_photo %}{{ tile_photo | image_url: width: 480 }}{% endif %}"
       data-product-price="{{ selling_price }}"
       data-variant-id="{{ current_variant.id }}"
       data-single-variant="{{ product.has_only_default_variant | json }}"
@@ -42,8 +44,8 @@
     </button>
 
     <a href="{{ product.url }}" class="product-card__media-link" aria-label="{{ product.title | escape }}">
-      {%- if product.featured_image -%}
-        {{ product.featured_image | image_url: width: 700 | image_tag: loading: 'lazy', widths: '320, 480, 700', alt: product.featured_image.alt | default: product.title }}
+      {%- if tile_photo -%}
+        {{ tile_photo | image_url: width: 700 | image_tag: loading: 'lazy', widths: '320, 480, 700', alt: tile_photo.alt | default: product.title }}
       {%- else -%}
         <div class="product-card__no-image">
           {{ product.title }}

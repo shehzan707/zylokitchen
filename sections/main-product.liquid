@@ -38,68 +38,7 @@
     <div class="pdp-grid">
       <!-- Media Gallery -->
       <div>
-        <div class="pdp-gallery__main" id="PdpGalleryMain" data-media-count="{{ product.media.size }}">
-          {%- for media in product.media -%}
-            <div
-              data-media-panel="{{ media.id }}"
-              data-media-index="{{ forloop.index0 }}"
-              style="{% unless forloop.first %}display:none;{% endunless %}width:100%;height:100%;"
-            >
-              {%- case media.media_type -%}
-                {%- when 'image' -%}
-                  <img
-                    src="{{ media | image_url: width: 1200 }}"
-                    alt="{{ media.alt | default: product.title | escape }}"
-                    loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
-                    data-zoom-src="{{ media | image_url: width: 1800 }}"
-                    style="cursor:zoom-in;"
-                  >
-                {%- when 'video' -%}
-                  {{ media | video_tag: controls: true, image_size: '1000x' }}
-                {%- when 'external_video' -%}
-                  {{ media | external_video_tag }}
-              {%- endcase -%}
-            </div>
-          {%- else -%}
-            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);">
-              No media uploaded yet
-            </div>
-          {%- endfor -%}
-
-          {%- if product.media.size > 1 -%}
-            <span class="pdp-gallery__counter" id="PdpGalleryCounter" aria-live="polite">1 / {{ product.media.size }}</span>
-          {%- endif -%}
-        </div>
-
-        {%- if product.media.size > 1 -%}
-          <div class="pdp-dots" role="tablist" aria-label="Product media">
-            {%- for media in product.media -%}
-              <button
-                type="button"
-                class="pdp-dot{% if forloop.first %} is-active{% endif %}"
-                data-media-dot
-                data-media-target="{{ media.id }}"
-                data-media-index="{{ forloop.index0 }}"
-                aria-label="Go to image {{ forloop.index }} of {{ product.media.size }}"
-              ></button>
-            {%- endfor -%}
-          </div>
-
-          <div class="pdp-thumbs">
-            {%- for media in product.media -%}
-              <button
-                type="button"
-                class="pdp-thumb{% if forloop.first %} is-active{% endif %}"
-                data-media-thumb
-                data-media-target="{{ media.id }}"
-                data-media-index="{{ forloop.index0 }}"
-                aria-label="View media {{ forloop.index }}"
-              >
-                <img src="{{ media.preview_image | image_url: width: 160 }}" alt="{{ media.alt | default: product.title | escape }}" loading="lazy">
-              </button>
-            {%- endfor -%}
-          </div>
-        {%- endif -%}
+        {% render 'zk-gallery', product: product %}
       </div>
 
       <!-- Product Info -->
@@ -169,7 +108,7 @@
               >
                 <span><strong>{{ t_qty }} pcs</strong> &mdash; ₹{{ t_unit }} each</span>
                 <span style="color:var(--color-accent);font-weight:600;">
-                  Total ₹{{ t_total }}{% if t_save > 0 %} (Save ₹{{ t_save | round }}){% endif %}
+                  Total ₹{{ t_total }}{% if t_save > 0 %} <span class="zk-save">Save ₹{{ t_save | round }}</span>{% endif %}
                 </span>
               </button>
             {%- endfor -%}

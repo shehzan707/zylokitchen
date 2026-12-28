@@ -1,0 +1,106 @@
+{% assign source_ids = product.media | map: 'id' | join: ',' %}
+{% case source_ids %}
+{% when '48613817122893,48613817450573,48613817614413,48613817942093,48613818007629' %}
+{% assign frames = '1~1|Room to prep|41 × 29 × 2 cm~3~3|Everyday prep|Slice fruit or chop vegetables~1|Stainless steel|1 kg • Wipe dry after washing' | split: '~' %}
+
+{% when '48613926928461,48613927026765,48613927092301,48613927321677,48613927387213' %}
+{% assign frames = '1~2~3~4~2|Rinse and drain|24 × 24 × 11 cm • 245 g' | split: '~' %}
+{% when '48614041419853,48614041976909,48614066257997,48614066192461,48614072156237' %}
+{% assign frames = '1~1|USB rechargeable|8 × 8 × 25 cm • 320 g~3~4~5' | split: '~' %}
+{% when '48613993316429,48613993349197,48613993381965,48613993414733,48613993545805' %}
+{% assign frames = '1~2~1|Wall-mounted storage|37 × 6 × 19 cm • 582 g~2|Cut to length|Pull the wrap across the cutter~1|Three in one|Foil • Cling film • Kitchen roll' | split: '~' %}
+{% when '48613943738445,48613943902285,48613944000589,48613944098893,48613944164429' %}
+{% assign frames = '5|Hand-press sifter|Stainless steel~5|Fine mesh|Break up flour lumps before baking~5|Sift into a bowl|Squeeze the handle over your mixture~5|Compact size|16 × 11 × 10 cm • 120 g~5|After baking|Wash and dry thoroughly before storing' | split: '~' %}
+{% when '48614023954509,48614023987277,48614024052813,48614024085581,48614024118349' %}
+{% assign frames = '1~2~3~4~1|Tabletop mop|15 × 3 × 13 cm • 120–150 g' | split: '~' %}
+{% when '48614003834957,48614004392013,48614004621389,48614004850765,48614004916301' %}
+{% assign frames = '1~2~3~4~3|Soap dispensing brush|29 × 9 × 6 cm • 110 g' | split: '~' %}
+{% when '48614196641869,48614196674637,48674634760269,48674636693581' %}
+{% assign frames = '1~2~2|Press to chop|Work in small batches~4~1|Manual chopper|10 × 10 × 22 cm • 350–450 g' | split: '~' %}
+{% endcase %}
+{% if frames %}
+  {% capture panels %}
+    {% for frame in frames %}
+      {% assign parts = frame | split: '|' %}
+      {% assign pos = parts.first | minus: 1 %}
+      {% assign photo = product.media[pos] %}
+      {% assign key = photo.id %}
+      {% assign diagram = false %}
+      {% if photo.id == 48613944164429 and forloop.index > 1 %}{% assign diagram = true %}{% endif %}
+      {% if parts.size > 1 %}{% assign key = 'detail-' | append: forloop.index %}{% endif %}
+      <div data-media-panel="{{ key }}" data-media-index="{{ forloop.index0 }}" style="width:100%;height:100%;{% unless forloop.first %}display:none{% endunless %}">
+        {% if parts.size > 1 %}<div class="zk-detail zk-d{{ forloop.index }}"><span>Zylo Kitchen</span>{% endif %}
+        {% if diagram %}{% render 'zk-tips', step: forloop.index %}{% else %}<img src="{{ photo.preview_image | image_url: width: 1600 }}" alt="{{ product.title | escape }} · {{ parts[1] | default: forloop.index | escape }}" data-zoom-src="{{ photo.preview_image | image_url: width: 2000 }}" style="object-fit:contain;cursor:zoom-in" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">{% endif %}
+        {% if parts.size > 1 %}<div><strong>{{ parts[1] }}</strong><small>{{ parts[2] }}</small></div></div>{% endif %}
+      </div>
+      {% capture dots %}{{ dots }}<button type="button" class="pdp-dot{% if forloop.first %} is-active{% endif %}" data-media-dot data-media-target="{{ key }}" data-media-index="{{ forloop.index0 }}" aria-label="View slide {{ forloop.index }} of {{ frames.size }}"></button>{% endcapture %}
+      {% capture thumbs %}{{ thumbs }}<button type="button" class="pdp-thumb{% if forloop.first %} is-active{% endif %}" data-media-thumb data-media-target="{{ key }}" data-media-index="{{ forloop.index0 }}" aria-label="View {{ parts[1] | default: forloop.index | escape }}">{% if diagram %}{% render 'zk-tips', step: forloop.index %}{% else %}<img src="{{ photo.preview_image | image_url: width: 180 }}" alt="" loading="lazy">{% endif %}{% if parts.size > 1 %}<span>{{ forloop.index }}</span>{% endif %}</button>{% endcapture %}
+    {% endfor %}
+  {% endcapture %}
+  <div class="pdp-gallery__main" id="PdpGalleryMain" data-media-count="{{ frames.size }}">{{ panels }}<span class="pdp-gallery__counter" id="PdpGalleryCounter" aria-live="polite">1 / {{ frames.size }}</span></div>
+  <div class="pdp-dots">{{ dots }}</div>
+  <div class="pdp-thumbs">{{ thumbs }}</div>
+{% else %}
+        <div class="pdp-gallery__main" id="PdpGalleryMain" data-media-count="{{ product.media.size }}">
+          {%- for media in product.media -%}
+            <div
+              data-media-panel="{{ media.id }}"
+              data-media-index="{{ forloop.index0 }}"
+              style="{% unless forloop.first %}display:none;{% endunless %}width:100%;height:100%;"
+            >
+              {%- case media.media_type -%}
+                {%- when 'image' -%}
+                  <img
+                    src="{{ media | image_url: width: 1200 }}"
+                    alt="{{ media.alt | default: product.title | escape }}"
+                    loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"
+                    data-zoom-src="{{ media | image_url: width: 1800 }}"
+                    style="cursor:zoom-in;"
+                  >
+                {%- when 'video' -%}
+                  {{ media | video_tag: controls: true, image_size: '1000x' }}
+                {%- when 'external_video' -%}
+                  {{ media | external_video_tag }}
+              {%- endcase -%}
+            </div>
+          {%- else -%}
+            <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;color:var(--color-text-muted);">
+              No media uploaded yet
+            </div>
+          {%- endfor -%}
+
+          {%- if product.media.size > 1 -%}
+            <span class="pdp-gallery__counter" id="PdpGalleryCounter" aria-live="polite">1 / {{ product.media.size }}</span>
+          {%- endif -%}
+        </div>
+
+        {%- if product.media.size > 1 -%}
+          <div class="pdp-dots" role="tablist" aria-label="Product media">
+            {%- for media in product.media -%}
+              <button
+                type="button"
+                class="pdp-dot{% if forloop.first %} is-active{% endif %}"
+                data-media-dot
+                data-media-target="{{ media.id }}"
+                data-media-index="{{ forloop.index0 }}"
+                aria-label="Go to image {{ forloop.index }} of {{ product.media.size }}"
+              ></button>
+            {%- endfor -%}
+          </div>
+
+          <div class="pdp-thumbs">
+            {%- for media in product.media -%}
+              <button
+                type="button"
+                class="pdp-thumb{% if forloop.first %} is-active{% endif %}"
+                data-media-thumb
+                data-media-target="{{ media.id }}"
+                data-media-index="{{ forloop.index0 }}"
+                aria-label="View media {{ forloop.index }}"
+              >
+                <img src="{{ media.preview_image | image_url: width: 160 }}" alt="{{ media.alt | default: product.title | escape }}" loading="lazy">
+              </button>
+            {%- endfor -%}
+          </div>
+        {%- endif -%}
+{% endif %}
