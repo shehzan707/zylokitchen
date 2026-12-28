@@ -117,7 +117,7 @@
             {% render 'price', product: product, show_savings: true, large: true %}
           </div>
           <p style="font-size:0.82rem;color:var(--color-text-muted);margin:0.35rem 0 0;">
-            Prices exclude shipping. <strong>Shipping is extra</strong> (free on orders above ₹{{ settings.free_shipping_threshold | default: 1999 }}).
+            Inclusive of GST. <strong>Shipping is extra</strong> (free on orders above ₹{{ settings.free_shipping_threshold | default: 1999 }}).
           </p>
         </div>
 

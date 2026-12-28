@@ -70,7 +70,7 @@
       "continue_shopping": "Continue shopping",
       "subtotal": "Subtotal",
       "savings": "Discounts applied",
-      "shipping_note": "Shipping and any applicable charges are calculated at checkout.",
+      "shipping_note": "Inclusive of GST. Shipping charges are separate and calculated at checkout.",
       "free_shipping_progress": "Add {{ amount }} more for free shipping (orders of ₹1,999 or more).",
       "free_shipping_unlocked": "Your order qualifies for free shipping.",
       "checkout": "Proceed to checkout",

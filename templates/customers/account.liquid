@@ -1,58 +1,202 @@
 <section class="section-spacing">
   <div class="container">
-    <h1 style="margin-bottom:1.5rem;">{{ 'customer.account.title' | t }}</h1>
+    <div class="account-header">
+      <div>
+        <p class="eyebrow" style="margin-bottom:0.25rem;">Zylo Kitchen Account</p>
+        <h1 style="margin:0;">{{ 'customer.account.title' | t }}</h1>
+      </div>
+      <a href="{{ routes.account_logout_url }}" class="text-link link-btn-muted">{{ 'customer.account.sign_out' | t }}</a>
+    </div>
 
     <div class="account-grid">
       <nav class="account-nav" aria-label="Account navigation">
-        <a href="{{ routes.account_url }}" class="is-active">{{ 'customer.account.orders' | t }}</a>
+        <a href="#MyOrders" class="is-active">{{ 'customer.account.orders' | t }}</a>
+        <a href="#MyRequests">{{ 'customer.account.requests' | t }}</a>
         <a href="{{ routes.account_addresses_url }}">{{ 'customer.account.addresses' | t }}</a>
         <a href="/pages/wishlist">{{ 'customer.account.wishlist' | t }}</a>
-        <a href="/pages/order-help">{{ 'customer.account.requests' | t }}</a>
-        <a href="{{ routes.account_logout_url }}" style="color:var(--color-danger);">{{ 'customer.account.sign_out' | t }}</a>
+        <a href="/pages/order-help">Order Help</a>
       </nav>
 
       <div>
-        <div class="card-box" style="margin-bottom:2rem;">
-          <h2 style="font-size:1.35rem;margin-bottom:0.25rem;">Hello, {{ customer.first_name | default: customer.name }}</h2>
-          <p style="color:var(--color-text-muted);margin:0;">{{ customer.email }}</p>
+        <!-- Profile Summary -->
+        <div class="card-box account-profile-card">
+          <div class="account-avatar" aria-hidden="true">
+            {{ customer.first_name | default: customer.name | slice: 0, 1 | upcase }}
+          </div>
+          <div style="min-width:0;flex:1;">
+            <h2 style="font-size:1.35rem;margin:0 0 0.2rem;">{{ customer.name }}</h2>
+            <p style="color:var(--color-text-muted);margin:0;font-size:0.9rem;">
+              {{ customer.email }}{% if customer.phone != blank %} &middot; {{ customer.phone }}{% endif %}
+            </p>
+          </div>
+          <div class="account-stat">
+            <strong>{{ customer.orders_count }}</strong>
+            <span>Orders</span>
+          </div>
         </div>
 
-        <h2 style="font-size:1.4rem;margin-bottom:1rem;">{{ 'customer.account.orders' | t }}</h2>
-        {%- if customer.orders.size > 0 -%}
-          <div style="overflow-x:auto;">
-            <table class="data-table">
-              <thead>
-                <tr>
-                  <th>{{ 'customer.orders.order_number' | t }}</th>
-                  <th>{{ 'customer.orders.date' | t }}</th>
-                  <th>{{ 'customer.orders.payment_status' | t }}</th>
-                  <th>{{ 'customer.orders.fulfillment_status' | t }}</th>
-                  <th>{{ 'customer.orders.total' | t }}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {%- for order in customer.orders -%}
-                  <tr>
-                    <td><a href="{{ order.customer_url }}" style="font-weight:600;text-decoration:underline;">{{ order.name }}</a></td>
-                    <td>{{ order.created_at | date: '%d %b %Y' }}</td>
-                    <td>{{ order.financial_status_label }}</td>
-                    <td>{{ order.fulfillment_status_label }}</td>
-                    <td>{{ order.total_net_amount | money }}</td>
-                  </tr>
-                {%- endfor -%}
-              </tbody>
-            </table>
-          </div>
-        {%- else -%}
-          <div class="card-box">
-            <p style="color:var(--color-text-muted);margin-bottom:1rem;">{{ 'customer.orders.none' | t }}</p>
-            <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary btn--sm">Start shopping</a>
-          </div>
-        {%- endif -%}
+        <!-- My Orders -->
+        <div id="MyOrders" style="margin-top:2.25rem;">
+          <h2 style="font-size:1.45rem;margin-bottom:1rem;">{{ 'customer.account.orders' | t }}</h2>
 
-        <div style="margin-top:2.5rem;">
-          <h2 style="font-size:1.35rem;margin-bottom:1rem;">{{ 'customer.account.recently_viewed' | t }}</h2>
-          <div class="grid grid--4" data-recently-viewed-grid></div>
+          {%- if customer.orders.size > 0 -%}
+            <div class="order-cards">
+              {%- for order in customer.orders -%}
+                {%- liquid
+                  assign raw_req = order.metafields.custom.request_status.value | downcase | strip
+                  assign has_cancel_req = false
+                  if raw_req == 'cancellation_requested' or order.tags contains 'cancellation-requested'
+                    assign has_cancel_req = true
+                  endif
+                  assign has_return_req = false
+                  if raw_req == 'return_requested' or raw_req == 'return_approved' or raw_req == 'return_rejected' or raw_req == 'returned' or order.tags contains 'return-requested'
+                    assign has_return_req = true
+                  endif
+                  assign delivered_at = order.metafields.custom.delivered_at.value
+                -%}
+
+                <article class="order-card">
+                  <div class="order-card__head">
+                    <div>
+                      <a href="{{ order.customer_url }}" class="order-card__id">Order {{ order.name }}</a>
+                      <div class="order-card__meta">
+                        Placed on {{ order.created_at | date: '%d %b %Y' }} &middot; Payment: <strong>{{ order.financial_status_label }}</strong>
+                      </div>
+                    </div>
+                    <div class="order-card__badges">
+                      {% render 'order-status-label', order: order %}
+                      <strong class="order-card__total">{{ order.total_net_amount | money }}</strong>
+                    </div>
+                  </div>
+
+                  <div class="order-card__items">
+                    {%- for line_item in order.line_items -%}
+                      {%- liquid
+                        assign item_ship_status = ''
+                        if line_item.fulfillment and line_item.fulfillment.shipment_status
+                          assign item_ship_status = line_item.fulfillment.shipment_status | downcase | strip
+                        endif
+                        assign item_delivered_at = line_item.fulfillment.delivered_at | default: delivered_at
+                        assign is_shipped = false
+                        if line_item.fulfillment != blank
+                          assign is_shipped = true
+                        endif
+                      -%}
+
+                      <div class="order-item-row">
+                        <a href="{{ line_item.product.url }}" class="order-item-row__media">
+                          {%- if line_item.image -%}
+                            <img src="{{ line_item.image | image_url: width: 160 }}" alt="{{ line_item.title | escape }}" width="64" height="64" loading="lazy">
+                          {%- endif -%}
+                        </a>
+
+                        <div class="order-item-row__info">
+                          <a href="{{ line_item.product.url }}" class="order-item-row__title">{{ line_item.title }}</a>
+                          <div class="order-item-row__meta">
+                            Qty {{ line_item.quantity }} &middot; {{ line_item.final_price | money }} each
+                            {%- if line_item.final_line_price != line_item.final_price -%}
+                              &middot; Line total {{ line_item.final_line_price | money }}
+                            {%- endif -%}
+                          </div>
+
+                          <div class="order-item-row__status">
+                            {% render 'order-status-label', order: order, line_item: line_item %}
+
+                            {%- if line_item.fulfillment -%}
+                              <span class="order-track-info">
+                                {%- if line_item.fulfillment.tracking_company != blank -%}
+                                  {{ line_item.fulfillment.tracking_company }}
+                                {%- endif -%}
+                                {%- if line_item.fulfillment.tracking_number != blank -%}
+                                  &middot; #{{ line_item.fulfillment.tracking_number }}
+                                {%- endif -%}
+                                {%- if line_item.fulfillment.tracking_url != blank -%}
+                                  &middot; <a href="{{ line_item.fulfillment.tracking_url }}" target="_blank" rel="noopener" class="text-link">Track package</a>
+                                {%- endif -%}
+                              </span>
+                            {%- endif -%}
+                          </div>
+
+                          <div class="order-item-row__actions">
+                            {%- if is_shipped == false and order.cancelled == false and has_cancel_req == false and raw_req != 'cancelled' -%}
+                              <a
+                                class="btn btn--secondary btn--sm"
+                                href="/pages/order-help?type=cancellation&order={{ order.name | url_encode }}&product={{ line_item.title | url_encode }}&qty={{ line_item.quantity }}&email={{ customer.email | url_encode }}&name={{ customer.name | url_encode }}"
+                              >
+                                Request Cancellation
+                              </a>
+                            {%- endif -%}
+
+                            <div
+                              data-return-eligibility
+                              data-shipment-status="{{ item_ship_status }}"
+                              data-delivered-at="{{ item_delivered_at }}"
+                              data-return-requested="{{ has_return_req | json }}"
+                              class="order-return-wrap"
+                            >
+                              <a
+                                data-return-btn
+                                style="display:none;"
+                                class="btn btn--secondary btn--sm"
+                                href="/pages/order-help?type=return&order={{ order.name | url_encode }}&product={{ line_item.title | url_encode }}&qty={{ line_item.quantity }}&email={{ customer.email | url_encode }}&name={{ customer.name | url_encode }}"
+                              >
+                                Request Return
+                              </a>
+                              <span data-return-note class="order-return-note"></span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    {%- endfor -%}
+                  </div>
+
+                  <div class="order-card__foot">
+                    <span style="font-size:0.78rem;color:var(--color-text-muted);">
+                      Inclusive of GST &middot; Shipping shown separately in order details
+                    </span>
+                    <a href="{{ order.customer_url }}" class="text-link" style="font-size:0.86rem;">
+                      View order details &rarr;
+                    </a>
+                  </div>
+                </article>
+              {%- endfor -%}
+            </div>
+          {%- else -%}
+            <div class="card-box">
+              <p style="color:var(--color-text-muted);margin-bottom:1rem;">{{ 'customer.orders.none' | t }}</p>
+              <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary btn--sm">Start shopping</a>
+            </div>
+          {%- endif -%}
+        </div>
+
+        <!-- My Requests (only displays verified Shopify-confirmed statuses) -->
+        <div id="MyRequests" style="margin-top:3rem;">
+          <h2 style="font-size:1.45rem;margin-bottom:0.75rem;">{{ 'customer.account.requests' | t }}</h2>
+          {%- assign req_count = 0 -%}
+          <div class="order-cards">
+            {%- for order in customer.orders -%}
+              {%- assign rs = order.metafields.custom.request_status.value | downcase | strip -%}
+              {%- if rs != blank or order.tags contains 'cancellation-requested' or order.tags contains 'return-requested' or order.cancelled or order.financial_status == 'refunded' -%}
+                {%- assign req_count = req_count | plus: 1 -%}
+                <article class="card-box" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;padding:1rem 1.2rem;">
+                  <div>
+                    <a href="{{ order.customer_url }}" style="font-weight:700;color:var(--color-primary);">Order {{ order.name }}</a>
+                    <div style="font-size:0.82rem;color:var(--color-text-muted);">
+                      {{ order.created_at | date: '%d %b %Y' }} &middot; {{ order.total_net_amount | money }}
+                    </div>
+                  </div>
+                  {% render 'order-status-label', order: order %}
+                </article>
+              {%- endif -%}
+            {%- endfor -%}
+          </div>
+          {%- if req_count == 0 -%}
+            <div class="card-box" style="padding:1.15rem 1.25rem;">
+              <p style="color:var(--color-text-muted);margin:0;font-size:0.9rem;">
+                No cancellation, return, or refund requests have been recorded on your orders yet.
+              </p>
+            </div>
+          {%- endif -%}
         </div>
       </div>
     </div>

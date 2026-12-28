@@ -200,7 +200,7 @@
     footer.innerHTML =
       savingsHtml +
       '<div class="cart-summary-row cart-summary-row--subtotal"><span>Subtotal</span><strong>' + formatINR(cart.total_price) + '</strong></div>' +
-      '<p class="cart-summary-note">Shipping and any applicable charges are calculated at checkout.</p>' +
+      '<p class="cart-summary-note">Inclusive of GST. Shipping charges are separate and calculated at checkout.</p>' +
       '<div class="cart-footer-actions">' +
         '<a href="/checkout" class="btn btn--checkout btn--full" data-checkout-btn>Proceed to checkout</a>' +
         '<div class="cart-footer-secondary">' +

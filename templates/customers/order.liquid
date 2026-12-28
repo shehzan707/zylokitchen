@@ -1,86 +1,153 @@
 <section class="section-spacing">
   <div class="container">
-    <nav class="breadcrumbs">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
       <a href="{{ routes.account_url }}">{{ 'customer.account.title' | t }}</a>
       <span>/</span>
       <span>Order {{ order.name }}</span>
     </nav>
 
-    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:1rem;margin-bottom:1.5rem;">
-      <h1>Order {{ order.name }}</h1>
-      <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-        <span class="badge badge--accent">{{ order.financial_status_label }}</span>
-        <span class="badge badge--accent">{{ order.fulfillment_status_label }}</span>
+    <div class="order-detail-head">
+      <div>
+        <h1 style="margin-bottom:0.35rem;">Order {{ order.name }}</h1>
+        <p style="color:var(--color-text-muted);margin:0;font-size:0.9rem;">
+          Placed on {{ order.created_at | date: '%d %B %Y, %I:%M %p' }}
+          &middot; Payment: <strong>{{ order.financial_status_label }}</strong>
+          {%- if order.cancelled -%}
+            &mdash; <strong style="color:var(--color-danger);">Cancelled ({{ order.cancel_reason_label }})</strong>
+          {%- endif -%}
+        </p>
       </div>
+      {% render 'order-status-label', order: order %}
     </div>
 
-    <p style="color:var(--color-text-muted);margin-bottom:1.75rem;">
-      Placed on {{ order.created_at | date: '%d %B %Y, %I:%M %p' }}
-      {%- if order.cancelled -%}
-        &mdash; <strong style="color:var(--color-danger);">Cancelled ({{ order.cancel_reason_label }})</strong>
-      {%- endif -%}
-    </p>
+    {%- liquid
+      assign raw_req = order.metafields.custom.request_status.value | downcase | strip
+      assign has_cancel_req = false
+      if raw_req == 'cancellation_requested' or order.tags contains 'cancellation-requested'
+        assign has_cancel_req = true
+      endif
+      assign has_return_req = false
+      if raw_req == 'return_requested' or raw_req == 'return_approved' or raw_req == 'return_rejected' or raw_req == 'returned' or order.tags contains 'return-requested'
+        assign has_return_req = true
+      endif
+      assign delivered_at = order.metafields.custom.delivered_at.value
+    -%}
 
-    <div style="overflow-x:auto;">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Product</th>
-            <th>Quantity</th>
-            <th>Price</th>
-            <th>Total</th>
-            <th>Status / Tracking</th>
-            <th>Support</th>
-          </tr>
-        </thead>
-        <tbody>
-          {%- for line_item in order.line_items -%}
-            <tr>
-              <td>
-                <a href="{{ line_item.product.url }}" style="font-weight:600;">{{ line_item.title }}</a>
-              </td>
-              <td>{{ line_item.quantity }}</td>
-              <td>{{ line_item.final_price | money }}</td>
-              <td>{{ line_item.final_line_price | money }}</td>
-              <td>
-                {%- if line_item.fulfillment -%}
-                  <div>{{ line_item.fulfillment.tracking_company | default: 'Shipped' }}</div>
-                  {%- if line_item.fulfillment.tracking_url -%}
-                    <a href="{{ line_item.fulfillment.tracking_url }}" target="_blank" rel="noopener" class="text-link" style="font-size:0.8rem;">Track package</a>
-                  {%- elsif line_item.fulfillment.tracking_number -%}
-                    <span style="font-size:0.8rem;color:var(--color-text-muted);">#{{ line_item.fulfillment.tracking_number }}</span>
-                  {%- endif -%}
-                {%- else -%}
-                  <span style="color:var(--color-text-muted);">{{ order.fulfillment_status_label }}</span>
+    <div class="order-cards" style="margin-top:1.5rem;">
+      {%- for line_item in order.line_items -%}
+        {%- liquid
+          assign item_ship_status = ''
+          if line_item.fulfillment and line_item.fulfillment.shipment_status
+            assign item_ship_status = line_item.fulfillment.shipment_status | downcase | strip
+          endif
+          assign item_delivered_at = line_item.fulfillment.delivered_at | default: delivered_at
+          assign is_shipped = false
+          if line_item.fulfillment != blank
+            assign is_shipped = true
+          endif
+        -%}
+
+        <article class="order-card">
+          <div class="order-card__items">
+            <div class="order-item-row">
+              <a href="{{ line_item.product.url }}" class="order-item-row__media">
+                {%- if line_item.image -%}
+                  <img src="{{ line_item.image | image_url: width: 180 }}" alt="{{ line_item.title | escape }}" width="72" height="72" loading="lazy">
                 {%- endif -%}
-              </td>
-              <td>
-                <a
-                  class="text-link"
-                  style="font-size:0.8rem;"
-                  href="/pages/order-help?order={{ order.name | url_encode }}&product={{ line_item.title | url_encode }}&product_id={{ line_item.product_id | url_encode }}&qty={{ line_item.quantity }}&email={{ customer.email | url_encode }}&name={{ customer.name | url_encode }}"
-                >
-                  Request Return / Help
-                </a>
-              </td>
-            </tr>
-          {%- endfor -%}
-        </tbody>
-      </table>
+              </a>
+
+              <div class="order-item-row__info">
+                <div style="display:flex;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+                  <a href="{{ line_item.product.url }}" class="order-item-row__title">{{ line_item.title }}</a>
+                  <strong style="color:var(--color-primary);">{{ line_item.final_line_price | money }}</strong>
+                </div>
+
+                <div class="order-item-row__meta">
+                  Quantity {{ line_item.quantity }} &middot; {{ line_item.final_price | money }} each
+                </div>
+
+                <div class="order-item-row__status">
+                  {% render 'order-status-label', order: order, line_item: line_item %}
+                  {%- if line_item.fulfillment -%}
+                    <span class="order-track-info">
+                      {%- if line_item.fulfillment.tracking_company != blank -%}
+                        {{ line_item.fulfillment.tracking_company }}
+                      {%- endif -%}
+                      {%- if line_item.fulfillment.tracking_number != blank -%}
+                        &middot; Tracking #{{ line_item.fulfillment.tracking_number }}
+                      {%- endif -%}
+                      {%- if line_item.fulfillment.tracking_url != blank -%}
+                        &middot; <a href="{{ line_item.fulfillment.tracking_url }}" target="_blank" rel="noopener" class="text-link">Track shipment</a>
+                      {%- endif -%}
+                    </span>
+                  {%- endif -%}
+                </div>
+
+                <div class="order-item-row__actions">
+                  {%- if is_shipped == false and order.cancelled == false and has_cancel_req == false and raw_req != 'cancelled' -%}
+                    <a
+                      class="btn btn--secondary btn--sm"
+                      href="/pages/order-help?type=cancellation&order={{ order.name | url_encode }}&product={{ line_item.title | url_encode }}&qty={{ line_item.quantity }}&email={{ customer.email | url_encode }}&name={{ customer.name | url_encode }}"
+                    >
+                      Request Cancellation
+                    </a>
+                  {%- endif -%}
+
+                  <div
+                    data-return-eligibility
+                    data-shipment-status="{{ item_ship_status }}"
+                    data-delivered-at="{{ item_delivered_at }}"
+                    data-return-requested="{{ has_return_req | json }}"
+                    class="order-return-wrap"
+                  >
+                    <a
+                      data-return-btn
+                      style="display:none;"
+                      class="btn btn--secondary btn--sm"
+                      href="/pages/order-help?type=return&order={{ order.name | url_encode }}&product={{ line_item.title | url_encode }}&qty={{ line_item.quantity }}&email={{ customer.email | url_encode }}&name={{ customer.name | url_encode }}"
+                    >
+                      Request Return
+                    </a>
+                    <span data-return-note class="order-return-note"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </article>
+      {%- endfor -%}
     </div>
 
-    <div class="card-box" style="max-width:420px;margin-top:2rem;margin-left:auto;">
-      <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
-        <span>Subtotal</span><span>{{ order.line_items_subtotal_price | money }}</span>
+    <div class="card-box" style="max-width:440px;margin-top:2rem;margin-left:auto;">
+      <div class="cart-summary-row" style="margin-bottom:0.4rem;">
+        <span>Items subtotal (inclusive of GST)</span>
+        <span>{{ order.line_items_subtotal_price | money }}</span>
       </div>
-      {%- for shipping_method in order.shipping_methods -%}
-        <div style="display:flex;justify-content:space-between;margin-bottom:0.4rem;">
-          <span>Shipping ({{ shipping_method.title }})</span><span>{{ shipping_method.price | money }}</span>
+      {%- for discount_app in order.discount_applications -%}
+        <div class="cart-summary-row cart-summary-row--discount">
+          <span>{{ discount_app.title }}</span>
+          <strong>−{{ discount_app.total_allocated_amount | money }}</strong>
         </div>
       {%- endfor -%}
-      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1.05rem;border-top:1px solid var(--color-border);padding-top:0.6rem;margin-top:0.6rem;">
-        <span>Total</span><span>{{ order.total_net_amount | money }}</span>
+      {%- for shipping_method in order.shipping_methods -%}
+        <div class="cart-summary-row" style="margin-bottom:0.4rem;">
+          <span>Shipping ({{ shipping_method.title }})</span>
+          <span>{{ shipping_method.price | money }}</span>
+        </div>
+      {%- endfor -%}
+      <div style="display:flex;justify-content:space-between;font-weight:700;font-size:1.08rem;border-top:1px solid var(--color-border);padding-top:0.65rem;margin-top:0.6rem;">
+        <span>Total</span>
+        <span>{{ order.total_net_amount | money }}</span>
       </div>
+      {%- if order.financial_status == 'refunded' -%}
+        <p style="font-size:0.8rem;color:var(--color-accent);margin:0.65rem 0 0;font-weight:600;">
+          Refund confirmed by Shopify.
+        </p>
+      {%- elsif raw_req == 'refund_initiated' -%}
+        <p style="font-size:0.8rem;color:var(--color-text-muted);margin:0.65rem 0 0;">
+          Refund initiated — it is not complete until confirmed by Shopify.
+        </p>
+      {%- endif -%}
     </div>
   </div>
 </section>

@@ -1,0 +1,65 @@
+{%- comment -%}
+  Maps real Shopify order, fulfillment, financial, and backend-synced request_status metafield data
+  to exact approved Zylo Kitchen customer-facing labels. Never simulates tracking or hard-codes fake statuses.
+{%- endcomment -%}
+{%- liquid
+  assign raw_req = order.metafields.custom.request_status.value | downcase | strip
+  assign ship_status = ''
+  if line_item and line_item.fulfillment and line_item.fulfillment.shipment_status
+    assign ship_status = line_item.fulfillment.shipment_status | downcase | strip
+  endif
+
+  assign resolved_label = 'Order placed'
+  assign status_tone = 'neutral'
+
+  if order.cancelled
+    assign resolved_label = 'Cancelled'
+    assign status_tone = 'danger'
+  elsif order.financial_status == 'refunded'
+    assign resolved_label = 'Refunded'
+    assign status_tone = 'accent'
+  elsif raw_req == 'refunded'
+    assign resolved_label = 'Refunded'
+    assign status_tone = 'accent'
+  elsif raw_req == 'refund_initiated'
+    assign resolved_label = 'Refund initiated'
+    assign status_tone = 'warn'
+  elsif raw_req == 'returned'
+    assign resolved_label = 'Returned'
+    assign status_tone = 'neutral'
+  elsif raw_req == 'return_rejected'
+    assign resolved_label = 'Return rejected'
+    assign status_tone = 'danger'
+  elsif raw_req == 'return_approved'
+    assign resolved_label = 'Return approved'
+    assign status_tone = 'accent'
+  elsif raw_req == 'return_requested' or order.tags contains 'return-requested'
+    assign resolved_label = 'Return requested'
+    assign status_tone = 'warn'
+  elsif raw_req == 'cancelled'
+    assign resolved_label = 'Cancelled'
+    assign status_tone = 'danger'
+  elsif raw_req == 'cancellation_requested' or order.tags contains 'cancellation-requested'
+    assign resolved_label = 'Cancellation requested'
+    assign status_tone = 'warn'
+  elsif ship_status == 'delivered'
+    assign resolved_label = 'Delivered'
+    assign status_tone = 'accent'
+  elsif ship_status == 'out_for_delivery'
+    assign resolved_label = 'Out for delivery'
+    assign status_tone = 'accent'
+  elsif line_item and line_item.fulfillment != blank
+    assign resolved_label = 'Shipped'
+    assign status_tone = 'info'
+  elsif order.fulfillment_status == 'fulfilled'
+    assign resolved_label = 'Shipped'
+    assign status_tone = 'info'
+  elsif order.fulfillment_status == 'partial' or order.financial_status == 'paid' or order.financial_status == 'partially_paid'
+    assign resolved_label = 'Processing'
+    assign status_tone = 'info'
+  else
+    assign resolved_label = 'Order placed'
+    assign status_tone = 'neutral'
+  endif
+-%}
+<span class="status-pill status-pill--{{ status_tone }}">{{ resolved_label }}</span>

@@ -2984,6 +2984,246 @@ summary:focus-visible {
   gap: 0.25rem 0.75rem;
 }
 
+/* ===========================
+   My Orders, Status Pills & Tracking Cards
+   =========================== */
+
+.account-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.account-profile-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem;
+}
+
+.account-avatar {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: var(--color-primary);
+  color: #FCF7EE;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.account-stat {
+  text-align: center;
+  padding: 0.5rem 0.9rem;
+  background: #FCF7EE;
+  border: 1px solid #E4D3B7;
+  border-radius: var(--radius-sm);
+}
+
+.account-stat strong {
+  display: block;
+  font-size: 1.2rem;
+  color: var(--color-primary);
+  line-height: 1.1;
+}
+
+.account-stat span {
+  font-size: 0.74rem;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.order-cards {
+  display: grid;
+  gap: 1rem;
+}
+
+.order-card {
+  background: #FCF7EE;
+  border: 1px solid #E4D3B7;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.order-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.95rem 1.15rem;
+  background: #F3E6CE;
+  border-bottom: 1px solid #E4D3B7;
+}
+
+.order-card__id {
+  font-weight: 700;
+  color: var(--color-primary);
+  font-size: 1rem;
+}
+
+.order-card__meta {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+  margin-top: 0.15rem;
+}
+
+.order-card__badges {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+
+.order-card__total {
+  font-size: 1rem;
+  color: var(--color-primary);
+}
+
+.order-card__items {
+  padding: 0.9rem 1.15rem;
+  display: grid;
+  gap: 1rem;
+}
+
+.order-item-row {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 0.85rem;
+  align-items: start;
+}
+
+.order-item-row + .order-item-row {
+  border-top: 1px solid #E4D3B7;
+  padding-top: 1rem;
+}
+
+.order-item-row__media img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 6px;
+  background: #F3E6CE;
+}
+
+.order-item-row__info {
+  min-width: 0;
+  display: grid;
+  gap: 0.35rem;
+}
+
+.order-item-row__title {
+  font-weight: 600;
+  color: var(--color-primary);
+  font-size: 0.94rem;
+}
+
+.order-item-row__meta {
+  font-size: 0.82rem;
+  color: var(--color-text-muted);
+}
+
+.order-item-row__status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.75rem;
+}
+
+.order-track-info {
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.order-item-row__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.85rem;
+  margin-top: 0.2rem;
+}
+
+.order-return-wrap {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.order-return-note {
+  font-size: 0.76rem;
+  color: var(--color-text-muted);
+}
+
+.order-return-note:empty {
+  display: none;
+}
+
+.order-card__foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1.15rem;
+  background: #FAF1E2;
+  border-top: 1px solid #E4D3B7;
+}
+
+.order-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  line-height: 1.25;
+}
+
+.status-pill--neutral {
+  background: #E9DEC9;
+  color: #3D1E0F;
+}
+
+.status-pill--info {
+  background: #E3E7E8;
+  color: #24383F;
+}
+
+.status-pill--accent {
+  background: #E2E8D5;
+  color: #2F3A1D;
+}
+
+.status-pill--warn {
+  background: #F6E6C6;
+  color: #6B4408;
+}
+
+.status-pill--danger {
+  background: #F7DFDC;
+  color: #842B20;
+}
+
+
 
 
 
