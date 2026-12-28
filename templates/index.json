@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin theme editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "sections": {
     "hero": {
@@ -50,7 +59,10 @@
           }
         }
       },
-      "block_order": ["combo_1", "combo_2"],
+      "block_order": [
+        "combo_1",
+        "combo_2"
+      ],
       "settings": {
         "eyebrow": "Value Bundles",
         "heading": "Better Together. Save More.",
@@ -58,42 +70,8 @@
       }
     },
     "benefits": {
-      "type": "brand-benefits",
-      "blocks": {
-        "b_1": {
-          "type": "benefit",
-          "settings": {
-            "icon": "sparkles",
-            "title": "Thoughtfully Selected Products",
-            "description": "Chosen for durability and clean everyday design."
-          }
-        },
-        "b_2": {
-          "type": "benefit",
-          "settings": {
-            "icon": "home",
-            "title": "Practical Everyday Essentials",
-            "description": "Functional tools made for real daily cooking."
-          }
-        },
-        "b_3": {
-          "type": "benefit",
-          "settings": {
-            "icon": "shield",
-            "title": "Secure Checkout",
-            "description": "Protected payments handled directly through Shopify."
-          }
-        },
-        "b_4": {
-          "type": "benefit",
-          "settings": {
-            "icon": "support",
-            "title": "Dedicated Customer Support",
-            "description": "Reach our team directly via email or phone."
-          }
-        }
-      },
-      "block_order": ["b_1", "b_2", "b_3", "b_4"]
+      "type": "shopping-help",
+      "settings": {}
     },
     "closing": {
       "type": "closing-banner",
