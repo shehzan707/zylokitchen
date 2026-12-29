@@ -1,0 +1,52 @@
+{%- liquid
+  assign opener = all_products['zylo-stainless-steel-coconut-opener']
+  assign opener_variant = opener.selected_or_first_available_variant
+  assign eligible_ids = '15632255680589,15632255844429,15632255942733,15632256041037,15632256106573,15632256139341,15632256204877,15632256270413,15640441389133,15640442241101' | split: ','
+  assign eligible_cart = false
+  assign has_opener = false
+  for item in cart.items
+    assign line_product_id = item.product_id | append: ''
+    if eligible_ids contains line_product_id
+      assign eligible_cart = true
+    endif
+    if item.product_id == opener.id
+      assign has_opener = true
+    endif
+  endfor
+  assign show_pdp = false
+  assign current_id = product.id | append: ''
+  if mode == 'product' and eligible_ids contains current_id and product.available
+    assign show_pdp = true
+  endif
+  assign offer_price = opener_variant.price | minus: 2900
+-%}
+{%- if opener != blank and opener_variant.available and offer_price > 0 -%}
+  {%- if show_pdp -%}
+    <div class="zk-purchase-offer" data-pdp-opener-offer data-opener-variant="{{ opener_variant.id }}" {% if has_opener %}hidden{% endif %}>
+  {%- elsif mode == 'cart' -%}
+    <div class="zk-cart-opener-wrap" data-cart-opener-offer data-opener-variant="{{ opener_variant.id }}" data-eligible-products="{{ eligible_ids | join: ',' }}" {% if has_opener or eligible_cart == false %}hidden{% endif %}>
+      <div class="zk-purchase-offer">
+  {%- endif -%}
+  {%- if show_pdp or mode == 'cart' -%}
+      {%- if opener.featured_image -%}
+        {{ opener.featured_image | image_url: width: 160 | image_tag: class: 'zk-purchase-offer__image', loading: 'lazy', alt: 'Stainless steel coconut opener' }}
+      {%- endif -%}
+      <div class="zk-purchase-offer__body">
+        <span class="zk-purchase-offer__label">Limited batch · While stocks last</span>
+        <p class="zk-purchase-offer__title">Get a Coconut Opener with your order</p>
+        <div class="zk-purchase-offer__prices">
+          <span>{{ offer_price | money }}</span><del>{{ opener_variant.price | money }}</del>
+        </div>
+        <p class="zk-purchase-offer__copy">No extra shipping charge for this add-on. One discounted opener per eligible order.</p>
+        <div class="zk-purchase-offer__actions">
+          {%- if show_pdp -%}
+            <button type="button" class="btn btn--primary btn--sm" data-pdp-add-with-opener data-opener-variant="{{ opener_variant.id }}">Add both to cart</button>
+          {%- else -%}
+            <button type="button" class="btn btn--primary btn--sm" data-cart-opener-add data-variant-id="{{ opener_variant.id }}">Add for {{ offer_price | money }}</button>
+          {%- endif -%}
+        </div>
+      </div>
+    </div>
+    {%- if mode == 'cart' -%}</div>{%- endif -%}
+  {%- endif -%}
+{%- endif -%}

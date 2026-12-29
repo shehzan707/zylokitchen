@@ -123,7 +123,19 @@
     }, 6500);
   }
 
+  function syncOpenerOffers(cart) {
+    var items = cart.items || [];
+    document.querySelectorAll('[data-pdp-opener-offer], [data-cart-opener-offer]').forEach(function (el) {
+      var opener = String(el.getAttribute('data-opener-variant'));
+      var hasOpener = items.some(function (item) { return String(item.variant_id) === opener; });
+      var eligibleIds = (el.getAttribute('data-eligible-products') || '').split(',');
+      var eligible = items.some(function (item) { return eligibleIds.indexOf(String(item.product_id)) !== -1; });
+      el.hidden = hasOpener || (el.hasAttribute('data-cart-opener-offer') && !eligible);
+    });
+  }
+
   function renderCartDrawer(cart) {
+    syncOpenerOffers(cart);
     lastCartSnapshot = cart;
     updateCartCount(cart.item_count);
     var body = document.getElementById('CartDrawerBody');
@@ -276,7 +288,7 @@
     });
   }
 
-  function addToCart(variantId, quantity, redirectCheckout, triggerBtn) {
+  function addToCart(variantId, quantity, redirectCheckout, triggerBtn, addonVariantId) {
     var vid = Number(variantId);
     if (!variantId || isNaN(vid) || vid <= 0) {
       if (window.ZyloToast) window.ZyloToast('Please select an available option first.');
@@ -295,10 +307,33 @@
     }
 
     return enqueueCartOp(function () {
-      return fetch('/cart/add.js', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-        body: JSON.stringify({ id: vid, quantity: qty })
+      var addonId = Number(addonVariantId || 0);
+      var isCartAddon = triggerBtn && triggerBtn.hasAttribute('data-cart-opener-add');
+      var payload = { id: vid, quantity: qty };
+      var prepare = (addonId || isCartAddon) ? fetch('/cart.js', { headers: { Accept: 'application/json' } }).then(function (res) {
+        if (!res.ok) throw new Error('Could not check your cart. Please try again.');
+        return res.json();
+      }).then(function (cart) {
+        var items = cart.items || [];
+        var opener = addonId || vid;
+        var alreadyAdded = items.some(function (item) { return Number(item.variant_id) === opener; });
+        if (isCartAddon) {
+          var wrap = triggerBtn.closest('[data-cart-opener-offer]');
+          var eligible = (wrap.getAttribute('data-eligible-products') || '').split(',');
+          if (alreadyAdded || !items.some(function (item) { return eligible.indexOf(String(item.product_id)) !== -1; })) {
+            syncOpenerOffers(cart);
+            throw new Error(alreadyAdded ? 'The opener is already in your cart.' : 'Add an eligible product first.');
+          }
+        }
+        if (addonId && !alreadyAdded) return { items: [{ id: vid, quantity: qty }, { id: addonId, quantity: 1 }] };
+        return payload;
+      }) : Promise.resolve(payload);
+      return prepare.then(function (body) {
+        return fetch('/cart/add.js', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify(body)
+        });
       })
         .then(function (r) {
           if (!r.ok) {
@@ -316,8 +351,9 @@
           }
           return fetchCart(true).then(function () {
             if (window.ZyloToast) {
-              window.ZyloToast('Added ' + (addedItem.product_title || 'item') + ' to cart');
+              window.ZyloToast(addedItem.items ? 'Items added to cart' : 'Added ' + (addedItem.product_title || 'item') + ' to cart');
             }
+            if (isCartAddon && document.getElementById('FullCartForm')) { window.location.reload(); return; }
             if (window.ZyloTheme.enableCartDrawer && document.getElementById('CartDrawer')) {
               openCartDrawer(triggerBtn);
             }
@@ -496,6 +532,22 @@
       changeItem(card.getAttribute('data-full-cart-key'), nextVal, {
         onSuccess: refreshFullCartFromServer
       });
+      return;
+    }
+
+    var withOpener = e.target.closest('[data-pdp-add-with-opener]');
+    if (withOpener) {
+      e.preventDefault();
+      var mainId = document.getElementById('SelectedVariantId');
+      var mainQty = document.getElementById('ProductQtyInput');
+      var mainBtn = document.getElementById('PdpAddBtn');
+      if (mainId && mainBtn && !mainBtn.disabled) addToCart(mainId.value, mainQty ? mainQty.value : 1, false, withOpener, withOpener.getAttribute('data-opener-variant'));
+      return;
+    }
+    var cartOpener = e.target.closest('[data-cart-opener-add]');
+    if (cartOpener) {
+      e.preventDefault();
+      addToCart(cartOpener.getAttribute('data-variant-id'), 1, false, cartOpener);
       return;
     }
 

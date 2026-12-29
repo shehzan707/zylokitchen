@@ -1,0 +1,42 @@
+{%- liquid
+  assign combo = blank
+  case product.handle
+    when 'zylo-stainless-steel-chopping-board', 'zylo-stainless-steel-hand-press-flour-sifter'
+      assign combo = all_products['zylo-chopping-board-flour-sifter-combo']
+      assign combo_name = 'Chopping Board + Flour Sifter'
+      assign combo_items = '1 chopping board + 1 flour sifter'
+      assign board = all_products['zylo-stainless-steel-chopping-board']
+      assign sifter = all_products['zylo-stainless-steel-hand-press-flour-sifter']
+      assign separate_total = board.price | plus: sifter.price
+    when 'zylo-soap-dispensing-nylon-dish-brush-set', 'zylo-tabletop-cleaning-mop'
+      assign combo = all_products['zylo-cleaning-kit']
+      assign combo_name = 'Cleaning Kit'
+      assign combo_items = '1 dish brush + 2 table mops'
+      assign brush = all_products['zylo-soap-dispensing-nylon-dish-brush-set']
+      assign mop = all_products['zylo-tabletop-cleaning-mop']
+      assign separate_total = mop.price | times: 2 | plus: brush.price
+  endcase
+-%}
+{%- if combo != blank and combo.available -%}
+  {%- assign combo_savings = separate_total | minus: combo.price -%}
+  <div class="zk-purchase-offer">
+    <a href="{{ combo.url }}" aria-label="{{ combo_name | escape }}">
+      {%- if combo.featured_image -%}
+        {{ combo.featured_image | image_url: width: 180 | image_tag: class: 'zk-purchase-offer__image', loading: 'lazy', alt: combo_name }}
+      {%- endif -%}
+    </a>
+    <div class="zk-purchase-offer__body">
+      <span class="zk-purchase-offer__label">Better together{% if combo_savings > 0 %} · Save {{ combo_savings | money }}{% endif %}</span>
+      <p class="zk-purchase-offer__title">{{ combo_name }}</p>
+      <p class="zk-purchase-offer__copy">{{ combo_items }}</p>
+      <div class="zk-purchase-offer__prices">
+        <span>{{ combo.price | money }}</span>
+        {%- if combo_savings > 0 -%}<del>{{ separate_total | money }}</del>{%- endif -%}
+      </div>
+      <div class="zk-purchase-offer__actions">
+        <button type="button" class="btn btn--primary btn--sm" data-quick-add data-variant-id="{{ combo.selected_or_first_available_variant.id }}">Add combo</button>
+        <a class="text-link" href="{{ combo.url }}">View combo</a>
+      </div>
+    </div>
+  </div>
+{%- endif -%}

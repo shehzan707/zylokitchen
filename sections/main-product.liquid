@@ -201,6 +201,10 @@
           </div>
         {% endform %}
 
+        <div class="zk-purchase-offers">
+          {% render "purchase-combo-offer", product: product %}
+          {% render "purchase-opener-offer", product: product, mode: "product" %}
+        </div>
         <!-- Restock Interest Request (honest until an automated restock app is connected) -->
         <div id="BackInStockBox" class="card-box" style="{% if current_variant.available %}display:none;{% endif %}padding:1rem;">
           <div style="font-weight:700;font-size:0.9rem;color:var(--color-primary);margin-bottom:0.25rem;">
