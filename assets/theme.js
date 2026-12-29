@@ -434,7 +434,33 @@
     }, 220);
   });
 
-  /* PIN-code Delivery Checker (never fakes serviceability) */
+  /* NimbusPost serviceability snapshot. No API credentials on the storefront. */
+  var nimbusPinDataPromise;
+  function nimbusPinZone(pin, zones) {
+    var chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+    var keys = Object.keys(zones);
+    for (var k = 0; k < keys.length; k++) {
+      var code = zones[keys[k]], prev = 0, value = 0, shift = 0, start = null;
+      for (var i = 0; i < code.length; i++) {
+        var digit = chars.indexOf(code.charAt(i));
+        if (digit < 0) throw new Error('Invalid serviceability snapshot');
+        value += (digit % 32) * Math.pow(2, shift);
+        if (digit >= 32) { shift += 5; continue; }
+        if (start === null) {
+          start = prev + value;
+        } else {
+          var end = start + value;
+          if (pin >= start && pin <= end) return keys[k];
+          if (pin < start) break;
+          prev = end;
+          start = null;
+        }
+        value = 0;
+        shift = 0;
+      }
+    }
+    return null;
+  }
   document.addEventListener('submit', function (e) {
     var form = e.target.closest('[data-pincode-form]');
     if (!form) return;
@@ -442,39 +468,38 @@
     var input = form.querySelector('input');
     var msg = form.parentElement.querySelector('[data-pincode-msg]');
     if (!input || !msg) return;
-
     var pin = input.value.trim();
     if (!/^[1-9][0-9]{5}$/.test(pin)) {
-      msg.textContent = window.ZyloTheme.strings.pincodeInvalid;
+      msg.textContent = 'Enter a valid six-digit PIN code.';
       msg.style.color = 'var(--color-danger)';
       return;
     }
-
-    var endpoint = window.ZyloTheme && window.ZyloTheme.ipshipmentEndpoint;
-    if (!endpoint) {
-      msg.textContent = window.ZyloTheme.strings.pincodePending;
-      msg.style.color = 'var(--color-text-muted)';
-      return;
-    }
-
-    msg.textContent = 'Checking serviceability...';
+    msg.textContent = 'Checking delivery…';
     msg.style.color = 'var(--color-text-muted)';
-
-    fetch(endpoint + (endpoint.indexOf('?') === -1 ? '?' : '&') + 'pincode=' + encodeURIComponent(pin))
-      .then(function (r) { return r.json(); })
-      .then(function (data) {
-        if (data && data.serviceable) {
-          msg.textContent = 'Delivery available to ' + pin + (data.eta ? ' · Estimated: ' + data.eta : '.');
-          msg.style.color = 'var(--color-accent)';
-        } else {
-          msg.textContent = (data && data.message) || 'Sorry, delivery is currently unavailable for PIN code ' + pin + '.';
-          msg.style.color = 'var(--color-danger)';
-        }
-      })
-      .catch(function () {
-        msg.textContent = 'Unable to verify serviceability right now. Please check at checkout.';
-        msg.style.color = 'var(--color-text-muted)';
-      });
+    if (!nimbusPinDataPromise) {
+      nimbusPinDataPromise = fetch(form.dataset.pinData).then(function (r) {
+        if (!r.ok) throw new Error('Unavailable');
+        return r.json();
+      }).catch(function (error) { nimbusPinDataPromise = null; throw error; });
+    }
+    nimbusPinDataPromise.then(function (data) {
+      if (input.value.trim() !== pin) return;
+      var zone = nimbusPinZone(Number(pin), data.zones);
+      if (!zone) {
+        msg.textContent = 'Delivery is not listed as available for ' + pin + '. Please contact us before ordering.';
+        msg.style.color = 'var(--color-danger)';
+        return;
+      }
+      var days = { a: [4,6], b: [5,7], c: [7,9], d: [7,11], e: [10,14] }[zone];
+      var format = new Intl.DateTimeFormat('en-IN', { day:'numeric', month:'short', timeZone:'Asia/Kolkata' });
+      var date = function (n) { return format.format(new Date(Date.now() + n * 86400000)); };
+      msg.textContent = 'Delivery available · Estimated arrival ' + date(days[0]) + ' – ' + date(days[1]) + '. Dates are indicative; shipping is calculated at checkout.';
+      msg.style.color = 'var(--color-accent)';
+    }).catch(function () {
+      if (input.value.trim() !== pin) return;
+      msg.textContent = 'Unable to verify delivery right now. Please try again or contact us.';
+      msg.style.color = 'var(--color-text-muted)';
+    });
   });
 
   document.addEventListener('DOMContentLoaded', function () {

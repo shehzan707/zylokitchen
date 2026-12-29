@@ -241,33 +241,15 @@
           {% endform %}
         </div>
 
-        <!-- Delivery / PIN-Code Serviceability -->
-        {%- if settings.ipshipment_api_endpoint != blank -%}
-          <div class="pdp-pincode">
-            <div style="font-weight:600;font-size:0.88rem;color:var(--color-primary);">
-              {{ 'products.product.pincode_label' | t }}
-            </div>
-            <form class="pdp-pincode__row" data-pincode-form>
-              <input
-                type="text"
-                inputmode="numeric"
-                maxlength="6"
-                class="field-input"
-                placeholder="{{ 'products.product.pincode_placeholder' | t }}"
-                aria-label="Delivery PIN code"
-              >
-              <button type="submit" class="btn btn--secondary btn--sm">{{ 'products.product.pincode_check' | t }}</button>
-            </form>
-            <div class="pdp-pincode__msg" data-pincode-msg>{{ settings.shipping_disclaimer }}</div>
-          </div>
-        {%- else -%}
-          <div class="pdp-pincode">
-            <div style="font-weight:600;font-size:0.88rem;color:var(--color-primary);">Shipping &amp; Delivery</div>
-            <p style="font-size:0.84rem;color:var(--color-text-muted);margin:0.35rem 0 0;">
-              Free shipping on orders of ₹{{ settings.free_shipping_threshold | default: 1999 }} or more. Exact shipping options and delivery availability are confirmed at checkout.
-            </p>
-          </div>
-        {%- endif -%}
+        <!-- Delivery / PIN-code serviceability -->
+        <div class="pdp-pincode">
+          <div style="font-weight:600;font-size:0.88rem;color:var(--color-primary);">{{ 'products.product.pincode_label' | t }}</div>
+          <form class="pdp-pincode__row" data-pincode-form data-pin-data="{{ 'nimbus-pincode-zones.json' | asset_url }}">
+            <input type="text" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" required class="field-input" placeholder="{{ 'products.product.pincode_placeholder' | t }}" aria-label="Delivery PIN code">
+            <button type="submit" class="btn btn--secondary btn--sm">{{ 'products.product.pincode_check' | t }}</button>
+          </form>
+          <div class="pdp-pincode__msg" data-pincode-msg role="status" aria-live="polite">Enter your PIN code to check delivery. Shipping calculated at checkout. Free shipping on orders above ₹1,999.</div>
+        </div>
 
         <!-- Expandable Product Details -->
         <div class="accordion">
