@@ -2,7 +2,6 @@
   'use strict';
 
   var routes = (window.ZyloTheme && window.ZyloTheme.routes) || {};
-  var threshold = (window.ZyloTheme && window.ZyloTheme.freeShippingThreshold) || 199900;
   var cartQueue = Promise.resolve();
   var pendingOps = 0;
   var lastOpFailed = false;
@@ -152,11 +151,6 @@
       return;
     }
 
-    var remaining = Math.max(0, threshold - cart.total_price);
-    var pct = Math.min(100, Math.round((cart.total_price / threshold) * 100));
-    var shippingMsg = remaining === 0
-      ? window.ZyloTheme.strings.freeShippingUnlocked
-      : window.ZyloTheme.strings.freeShippingProgress.replace('{{ amount }}', formatINR(remaining));
 
     var itemsHtml = cart.items.map(function (item) {
       var title = escapeHtml(item.product_title);
@@ -199,10 +193,6 @@
     }).join('');
 
     body.innerHTML =
-      '<div class="shipping-bar">' +
-        '<div>' + shippingMsg + '</div>' +
-        '<div class="shipping-bar__track"><div class="shipping-bar__fill" style="width:' + pct + '%;"></div></div>' +
-      '</div>' +
       itemsHtml;
 
     var savingsHtml = cart.total_discount > 0
@@ -402,8 +392,6 @@
     var subtotalEl = document.getElementById('FullCartSubtotal');
     var savingsWrap = document.getElementById('FullCartSavingsWrap');
     var savingsEl = document.getElementById('FullCartSavings');
-    var shippingMsgEl = document.getElementById('FullCartShippingMsg');
-    var shippingFillEl = document.getElementById('FullCartShippingFill');
 
     if (cart.item_count === 0) {
       window.location.reload();
@@ -420,14 +408,6 @@
       }
     }
 
-    if (shippingMsgEl && shippingFillEl) {
-      var remaining = Math.max(0, threshold - cart.total_price);
-      var pct = Math.min(100, Math.round((cart.total_price / threshold) * 100));
-      shippingFillEl.style.width = pct + '%';
-      shippingMsgEl.textContent = remaining === 0
-        ? window.ZyloTheme.strings.freeShippingUnlocked
-        : window.ZyloTheme.strings.freeShippingProgress.replace('{{ amount }}', formatINR(remaining));
-    }
 
     cart.items.forEach(function (item) {
       var card = document.querySelector('[data-full-cart-key="' + item.key + '"]');

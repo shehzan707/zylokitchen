@@ -1,4 +1,3 @@
-{%- assign threshold = settings.free_shipping_threshold | default: 1999 | times: 100 -%}
 <section class="section-spacing">
   <div class="container">
     <h1 style="margin-bottom:1.5rem;">{{ 'cart.general.title' | t }}</h1>
@@ -9,25 +8,6 @@
         <a href="{{ routes.all_products_collection_url }}" class="btn btn--primary">{{ 'cart.general.continue_shopping' | t }}</a>
       </div>
     {%- else -%}
-      {%- assign remaining = threshold | minus: cart.total_price -%}
-      {%- if remaining < 0 -%}{% assign remaining = 0 %}{%- endif -%}
-      {%- assign pct = cart.total_price | times: 100 | divided_by: threshold -%}
-      {%- if pct > 100 -%}{% assign pct = 100 %}{%- endif -%}
-
-      <div class="shipping-bar" style="margin-bottom:1.75rem;">
-        <div id="FullCartShippingMsg">
-          {%- if remaining == 0 -%}
-            <strong>{{ 'cart.general.free_shipping_unlocked' | t }}</strong>
-          {%- else -%}
-            {%- assign rem_money = remaining | money -%}
-            {{ 'cart.general.free_shipping_progress' | t: amount: rem_money }}
-          {%- endif -%}
-        </div>
-        <div class="shipping-bar__track">
-          <div class="shipping-bar__fill" id="FullCartShippingFill" style="width:{{ pct }}%;"></div>
-        </div>
-      </div>
-
       <form action="{{ routes.cart_url }}" method="post" id="FullCartForm">
         <div class="full-cart-layout">
           <div class="full-cart-items">

@@ -27,13 +27,12 @@
     "body_size": 15,
     "promo_enabled": true,
     "promo_name": "New Year Kitchen Upgrade Sale",
-    "promo_banner_text": "New Year Sale is Live — Free shipping on orders of ₹1,999 or more.",
+    "promo_banner_text": "New Year Sale is Live — Shipping calculated at checkout.",
     "promo_start_date": "2026-12-01T00:00:00+05:30",
     "promo_end_date": "2026-12-31T23:59:59+05:30",
     "promo_show_countdown": true,
     "promo_hide_sale_on_expire": true,
     "enable_cart_drawer": true,
-    "free_shipping_threshold": 1999,
     "contact_email": "zylokitchen31@gmail.com",
     "contact_phone": "+91 7383458347",
     "contact_hours": "Mon–Sat, 10:00 AM – 6:00 PM IST",
@@ -42,7 +41,7 @@
         "type": "announcement-bar",
         "settings": {
           "enabled": true,
-          "fallback_text": "Free shipping on orders above ₹1,999 · Thoughtfully made kitchen essentials"
+          "fallback_text": "Thoughtfully made kitchen essentials · Shipping calculated at checkout"
         }
       },
       "header": {

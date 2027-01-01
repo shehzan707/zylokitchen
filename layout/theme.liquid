@@ -100,7 +100,6 @@
         },
         moneyFormat: {{ shop.money_format | json }},
         currency: {{ cart.currency.iso_code | json }},
-        freeShippingThreshold: {{ settings.free_shipping_threshold | default: 1999 | times: 100 }},
         enableCartDrawer: {{ settings.enable_cart_drawer | json }},
         ipshipmentEndpoint: {{ settings.ipshipment_api_endpoint | json }},
         promo: {
@@ -114,8 +113,6 @@
           addToCart: {{ 'products.product.add_to_cart' | t | json }},
           soldOut: {{ 'products.product.sold_out' | t | json }},
           unavailable: {{ 'products.product.unavailable' | t | json }},
-          freeShippingProgress: {{ 'cart.general.free_shipping_progress' | t | json }},
-          freeShippingUnlocked: {{ 'cart.general.free_shipping_unlocked' | t | json }},
           pincodeInvalid: {{ 'products.product.pincode_invalid' | t | json }},
           pincodePending: {{ 'products.product.pincode_pending' | t | json }}
         }

@@ -56,7 +56,7 @@
             {% render 'price', product: product, show_savings: true, large: true %}
           </div>
           <p style="font-size:0.82rem;color:var(--color-text-muted);margin:0.35rem 0 0;">
-            Inclusive of GST. <strong>Shipping is extra</strong> (free on orders above ₹{{ settings.free_shipping_threshold | default: 1999 }}).
+            Inclusive of GST. <strong>Shipping is extra</strong> and calculated at checkout.
           </p>
         </div>
 
@@ -248,7 +248,7 @@
             <input type="text" inputmode="numeric" maxlength="6" pattern="[1-9][0-9]{5}" required class="field-input" placeholder="{{ 'products.product.pincode_placeholder' | t }}" aria-label="Delivery PIN code">
             <button type="submit" class="btn btn--secondary btn--sm">{{ 'products.product.pincode_check' | t }}</button>
           </form>
-          <div class="pdp-pincode__msg" data-pincode-msg role="status" aria-live="polite">Enter your PIN code to check delivery. Shipping calculated at checkout. Free shipping on orders above ₹1,999.</div>
+          <div class="pdp-pincode__msg" data-pincode-msg role="status" aria-live="polite">Enter your PIN code to check delivery. Shipping calculated at checkout.</div>
         </div>
 
         <!-- Expandable Product Details -->
@@ -305,7 +305,7 @@
           <details>
             <summary>Shipping Information <span>+</span></summary>
             <div class="accordion__content">
-              Free shipping on orders of ₹{{ settings.free_shipping_threshold | default: 1999 }} or more. Shipping charges for smaller orders are calculated at checkout.
+              Shipping charges are calculated at checkout for all orders.
             </div>
           </details>
 

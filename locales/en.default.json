@@ -1,3 +1,12 @@
+/*
+ * ------------------------------------------------------------
+ * IMPORTANT: The contents of this file are auto-generated.
+ *
+ * This file may be updated by the Shopify admin language editor
+ * or related systems. Please exercise caution as any changes
+ * made to this file may be overwritten.
+ * ------------------------------------------------------------
+ */
 {
   "general": {
     "meta": {
@@ -71,8 +80,6 @@
       "subtotal": "Subtotal",
       "savings": "Discounts applied",
       "shipping_note": "Inclusive of GST. Shipping charges are separate and calculated at checkout.",
-      "free_shipping_progress": "Add {{ amount }} more for free shipping (orders of ₹1,999 or more).",
-      "free_shipping_unlocked": "Your order qualifies for free shipping.",
       "checkout": "Proceed to checkout",
       "view_cart": "View cart",
       "remove": "Remove",
